@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MK1300 V2 Ultimate RGB Studio v2.1 (ACK-Synced)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — DARK GLASSMORPHIC HARDWARE STUDIO (ZERO EXTERNAL DEPS)
+       ========================================================================== */
+    :root {
+      --bg-base: #080a0f;
+      --bg-panel: #10141f;
+      --bg-elev: #171d2d;
+      --bg-input: #0b0e16;
+      --border: #1e2639;
+      --border-strong: #2e3b57;
+      --text-main: #f1f5f9;
+      --text-sec: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --violet: #8b5cf6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 15% 0%, rgba(6, 182, 212, 0.06), transparent 45%),
+                  radial-gradient(circle at 85% 10%, rgba(139, 92, 246, 0.06), transparent 45%),
+                  var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #26314a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38486b; }
+
+    /* ==========================================================================
+       HEADER BAR
+       ========================================================================== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(16, 20, 31, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+
+    .badge-guard {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-sec);
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .status-pill.connected {
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+    .status-pill.connected .status-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       BUTTONS & INPUTS
+       ========================================================================== */
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text-main);
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      user-select: none;
+    }
+    button:hover:not(:disabled) { background: #222a40; border-color: #46577d; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #0284c7);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
+    }
+
+    .btn-apply {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #031514;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+    }
+    .btn-apply:hover:not(:disabled) { filter: brightness(1.08); }
+
+    .btn-subtle { background: transparent; border-color: var(--border); color: var(--text-sec); }
+    .btn-subtle:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); color: var(--text-main); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
+
+    .btn-active {
+      background: rgba(6, 182, 212, 0.22) !important;
+      border-color: var(--cyan) !important;
+      color: #67e8f9 !important;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus, input[type="number"]:focus { border-color: var(--cyan); }
+    input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+    input[type="color"] {
+      width: 34px;
+      height: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-sec);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill input { accent-color: var(--cyan); cursor: pointer; }
+
+    .env-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: rgba(245, 158, 11, 0.12);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 12px;
+    }
+    .env-banner.visible { display: flex; flex-wrap: wrap; }
+    .env-banner code {
+      font-family: var(--font-mono);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       MAIN STUDIO WRAP & SYNC ENGINE TUNING STRIP
+       ========================================================================== */
+    .studio-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sync-strip {
+      background: rgba(16, 20, 31, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sync-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .stat-chip strong { color: var(--text-main); }
+    .stat-chip.ok strong { color: #34d399; }
+    .stat-chip.warn strong { color: #fbbf24; }
+    .stat-chip.err strong { color: #f87171; }
+
+    .sync-progress-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sync-bar-bg {
+      flex: 1;
+      height: 7px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .sync-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+    .sync-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #6ee7b7;
+      min-width: 155px;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       61-KEY 60% MECHANICAL KEYBOARD CANVAS
+       ========================================================================== */
+    .kbd-section {
+      background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.08), transparent 65%), var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kbd-topbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hover-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #67e8f9;
+      min-width: 215px;
+      text-align: center;
+    }
+
+    .kbd-bezel {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(145deg, #1b2131 0%, #0f131d 60%, #090c13 100%);
+      border-radius: 15px;
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 40px rgba(6, 182, 212, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      user-select: none;
+      touch-action: none;
+    }
+
+    .kbd-plate {
+      background: #06080d;
+      border-radius: 10px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.88);
+    }
+
+    .kbd-row { display: flex; gap: 5px; width: 100%; }
+
+    .keycap {
+      position: relative;
+      height: 52px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #222939 0%, #131824 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: crosshair;
+      transition: transform 0.05s ease;
+      overflow: hidden;
+      --key-color: #06b6d4;
+      --key-glow: rgba(6, 182, 212, 0.45);
+      box-shadow: 0 3px 0 #07090f, 0 0 13px var(--key-glow), inset 0 0 0 1px var(--key-glow);
+    }
+    .keycap::before {
+      content: "";
+      position: absolute;
+      inset: 3px 4px 5px 4px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(0, 0, 0, 0.26) 100%);
+      pointer-events: none;
+    }
+    .keycap:hover { transform: translateY(-1px); z-index: 2; }
+    .keycap:active { transform: translateY(1px); }
+
+    .key-label {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--key-color);
+      text-shadow: 0 0 8px var(--key-glow);
+      pointer-events: none;
+    }
+    .key-sub {
+      position: relative;
+      z-index: 1;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--key-color);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    /* Pending ACK indicator dot on keycap */
+    .key-pending-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 5px var(--amber);
+      display: none;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .keycap.pending .key-pending-dot { display: block; }
+
+    @media (max-width: 740px) {
+      .keycap { height: 37px; }
+      .key-label { font-size: 9px; }
+      .key-sub { font-size: 7.5px; }
+      .kbd-bezel { padding: 8px; }
+      .kbd-plate { padding: 4px; gap: 3px; }
+      .kbd-row { gap: 3px; }
+    }
+
+    /* Paint Toolbar */
+    .paint-toolbar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatches-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .swatch:hover { transform: scale(1.15); }
+
+    /* ==========================================================================
+       5-TAB NAVIGATION WORKSPACE
+       ========================================================================== */
+    .tabs-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-sec);
+      padding: 12px 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.03); color: var(--text-main); }
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: var(--bg-panel);
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16);
+      color: #67e8f9;
+      margin-left: 4px;
+    }
+
+    .tab-pane { display: none; padding: 16px; }
+    .tab-pane.active { display: block; }
+
+    /* TAB 1: PRESETS GALLERY */
+    .preset-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .cat-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .cat-pill.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--cyan);
+      color: #67e8f9;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .preset-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .preset-card:hover {
+      border-color: var(--cyan);
+      background: #121724;
+      transform: translateY(-1px);
+    }
+    .preset-card.active-preset {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45);
+    }
+
+    .mini-kbd {
+      background: #05070b;
+      border-radius: 5px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-row { display: flex; gap: 2px; height: 7px; }
+    .mini-key { border-radius: 1.5px; }
+
+    .preset-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .preset-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preset-cat {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .heart-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+    .heart-btn:hover { background: transparent; color: #f43f5e; }
+    .heart-btn.fav { color: #f43f5e; }
+
+    /* TAB 2: LIVE ANIMATIONS */
+    .fx-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 9px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .fx-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .fx-card:hover { border-color: var(--cyan); background: #121724; }
+    .fx-card.running {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.15);
+    }
+
+    .fx-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fx-name { font-size: 12.5px; font-weight: 700; }
+    .fx-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .fx-badge.cat-Ambient { background: rgba(6, 182, 212, 0.16); color: #67e8f9; }
+    .fx-badge.cat-Geometric { background: rgba(139, 92, 246, 0.16); color: #c4b5fd; }
+    .fx-badge.cat-Simulation { background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+    .fx-badge.cat-Reactive { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .fx-badge.cat-Audio { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .fx-desc { font-size: 11px; color: var(--text-muted); }
+
+    /* TABS 3, 4, 5 */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .subcard {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .subcard-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-sec);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .field label { font-size: 12px; color: var(--text-sec); }
+    .muted { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
+
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .profile-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .terminal {
+      background: #05070b;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      height: 270px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log-tx    { color: #60a5fa; }
+    .log-rx    { color: #22d3ee; }
+    .log-ack   { color: #34d399; font-weight: 700; }
+    .log-retry { color: #fbbf24; font-weight: 600; }
+    .log-warn  { color: #fbbf24; }
+    .log-err   { color: #f87171; font-weight: 700; }
+    .log-info  { color: #94a3b8; }
+
+    .footer {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 18px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+    .footer strong { color: #a7f3d0; }
+    .footer code {
+      font-family: var(--font-mono);
+      background: var(--bg-panel);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #67e8f9;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .toast {
+      background: #161f30;
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--cyan);
+      color: var(--text-main);
+      padding: 9px 13px;
+      border-radius: 7px;
+      font-size: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      max-width: 340px;
+    }
+    .toast.ok { border-left-color: var(--emerald); }
+    .toast.warn { border-left-color: var(--amber); }
+    .toast.err { border-left-color: var(--red); }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       TOP HEADER BAR
+       ======================================================================== -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">2.1</div>
+      <div class="brand-title">MK1300 V2 Ultimate RGB Studio v2.1 (ACK-Synced)</div>
+      <span class="badge-guard" title="Hard-locked Flash Guard: blocks 0x10, 0x0F, 0x55, 0x5A, 0x12; caps 0x14 offset <= 219">
+        &#128274; FLASH GUARD &le;219B
+      </span>
+      <div id="statusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">Disconnected</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnConnectFF00" class="btn-primary">Connect MK1300 V2 (0xFF00)</button>
+      <button id="btnScan36AE" class="btn-subtle" title="Fallback: scan all writable 0x36AE interfaces">Scan 0x36AE</button>
+      <button id="btnReEnterUL" title="Explicitly send 06 16 + 06 0B 0B Mode 20">Re-Enter User Light</button>
+      <button id="btnReadKB" title="Read 225B LED buffer from keyboard via 06 13 3A">Read From KB</button>
+      <button id="btnVerifyRepair" title="Read 06 13 3A and auto-resend any mismatched keys">Verify &amp; Repair</button>
+      <button id="btnForceResync" class="btn-apply">Force Full Resync (All 61)</button>
+      <button id="btnDownload" class="btn-subtle">Download Studio (.html)</button>
+    </div>
+  </header>
+
+  <!-- WebHID Environment Hint -->
+  <div id="envBanner" class="env-banner">
+    <div id="envBannerMsg"></div>
+    <button id="btnDismissEnv" class="btn-subtle" style="padding:3px 8px;">Dismiss</button>
+  </div>
+
+  <main class="studio-wrap">
+    <!-- ======================================================================
+         SYNC ENGINE TUNING STRIP (ACK HANDSHAKE + PROGRESS BAR + TELEMETRY)
+         ====================================================================== -->
+    <section class="sync-strip">
+      <div class="sync-group">
+        <label class="toggle-pill" title="Wait for AA 14 hardware ACK after every key write">
+          <input type="checkbox" id="chkAckHandshake" checked />
+          <span>ACK Handshake (AA 14)</span>
+        </label>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="muted">Packet Gap: <strong id="pktGapVal" style="color:var(--text-main);">4 ms</strong></span>
+          <input type="range" id="pktGapSlider" min="0" max="20" value="4" style="width:82px;" />
+        </div>
+        <label class="toggle-pill" title="When ON, every preset click guarantees all 61 keys are sent & ACK'd">
+          <input type="checkbox" id="chkForceAll61" checked />
+          <span>Force All 61 on Preset Click</span>
+        </label>
+        <label class="toggle-pill" title="Simulate without a connected keyboard">
+          <input type="checkbox" id="chkDryRun" />
+          <span>Dry-Run</span>
+        </label>
+      </div>
+
+      <div class="sync-group">
+        <span class="stat-chip ok">ACKs: <strong id="statAcks">0</strong></span>
+        <span class="stat-chip warn">Retries: <strong id="statRetries">0</strong></span>
+        <span class="stat-chip err">Timeouts: <strong id="statTimeouts">0</strong></span>
+      </div>
+
+      <div class="sync-progress-wrap">
+        <div class="sync-bar-bg">
+          <div id="syncBarFill" class="sync-bar-fill"></div>
+        </div>
+        <div id="syncStatusLabel" class="sync-label">Ready (61 keys)</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PERSISTENT INTERACTIVE 61-KEY MECHANICAL KEYBOARD CANVAS
+         ====================================================================== -->
+    <section class="kbd-section">
+      <div class="kbd-topbar">
+        <span class="muted">
+          <strong>Click &amp; Drag:</strong> ACK-Queued Paint &nbsp;&middot;&nbsp; <strong>Right-Click:</strong> Erase &nbsp;&middot;&nbsp; Active: <strong id="activeLabel" style="color:#67e8f9;">Custom</strong>
+        </span>
+        <div id="hoverPill" class="hover-pill">Hover any key for Slot &amp; Offset</div>
+      </div>
+
+      <div class="kbd-bezel">
+        <div id="kbdPlate" class="kbd-plate"></div>
+      </div>
+
+      <!-- Paint Tools Toolbar -->
+      <div class="paint-toolbar">
+        <div class="toolbar-row">
+          <div class="toolbar-group">
+            <input type="color" id="colorPicker" value="#06b6d4" title="Brush Color" />
+            <input type="text" id="hexInput" value="#06B6D4" maxlength="7" style="width:82px; font-family:var(--font-mono); text-transform:uppercase;" />
+            <button data-tool="brush" class="btn-active">Brush</button>
+            <button id="btnFillAll">Fill All</button>
+            <button data-tool="eyedropper">Eyedropper</button>
+            <button data-tool="eraser">Eraser (Off)</button>
+            <button id="btnUndo">Undo</button>
+            <button id="btnRedo">Redo</button>
+            <button id="btnShiftL" title="Shift colors left">&larr;</button>
+            <button id="btnShiftR" title="Shift colors right">&rarr;</button>
+            <button id="btnMirror" title="Mirror Left to Right">Mirror H</button>
+          </div>
+
+          <div class="toolbar-group">
+            <span style="font-size:11.5px; color:var(--text-sec);">Brightness: <strong id="briVal">100%</strong></span>
+            <input type="range" id="briSlider" min="0" max="100" value="100" style="width:96px;" />
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div id="swatchesBar" class="swatches-bar"></div>
+          <div class="toolbar-group">
+            <span class="muted">Zone Paint:</span>
+            <button data-zone="wasd" style="padding:3px 7px; font-size:11px;">WASD</button>
+            <button data-zone="num" style="padding:3px 7px; font-size:11px;">Numbers</button>
+            <button data-zone="alpha" style="padding:3px 7px; font-size:11px;">Alphas</button>
+            <button data-zone="mod" style="padding:3px 7px; font-size:11px;">Modifiers</button>
+            <button data-zone="frame" style="padding:3px 7px; font-size:11px;">Outer Frame</button>
+            <button data-zone="checker" style="padding:3px 7px; font-size:11px;">Checkerboard</button>
+            <button id="btnClearAll" class="btn-danger" style="padding:3px 8px; font-size:11px;">All Off</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5-TAB STUDIO WORKSPACE
+         ====================================================================== -->
+    <section class="tabs-panel">
+      <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="presets">Presets <span id="presetCountBadge" class="tab-badge">154</span></button>
+        <button class="tab-btn" data-tab="animations">Live Animations <span class="tab-badge">28</span></button>
+        <button class="tab-btn" data-tab="hardware">Hardware Modes (0–19)</button>
+        <button class="tab-btn" data-tab="profiles">Saved Profiles</button>
+        <button class="tab-btn" data-tab="log">Packet Log &amp; Diagnostics</button>
+      </nav>
+
+      <!-- TAB 1: 150+ STATIC PRESETS -->
+      <div id="tab-presets" class="tab-pane active">
+        <div class="preset-controls">
+          <div class="toolbar-group">
+            <input type="text" id="presetSearch" placeholder="Search 150+ presets (Valorant, GMK, Evangelion, Matrix)..." style="width:295px;" />
+            <button id="btnRandomPreset" class="btn-primary">Random Preset</button>
+          </div>
+          <div class="toolbar-group">
+            <label class="toggle-pill"><input type="checkbox" id="chkSlideshow" /><span>Slideshow Auto-Cycle</span></label>
+            <select id="slideshowInterval">
+              <option value="4">4s</option>
+              <option value="8" selected>8s</option>
+              <option value="15">15s</option>
+              <option value="30">30s</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="catPills" class="cat-pills"></div>
+        <div id="presetGrid" class="preset-grid"></div>
+      </div>
+
+      <!-- TAB 2: 28 LIVE ANIMATIONS -->
+      <div id="tab-animations" class="tab-pane">
+        <div class="fx-toolbar">
+          <div class="toolbar-group">
+            <button id="btnStopFx" class="btn-danger" disabled>&#9632; Stop Animation</button>
+            <span class="muted">Primary:</span><input type="color" id="fxColorA" value="#06b6d4" />
+            <span class="muted">Secondary:</span><input type="color" id="fxColorB" value="#ec4899" />
+          </div>
+
+          <div class="toolbar-group">
+            <span class="muted">Speed: <strong id="fxSpdVal" style="color:var(--text-main);">5</strong></span>
+            <input type="range" id="fxSpd" min="1" max="10" value="5" style="width:72px;" />
+            <span class="muted">Diff Thr: <strong id="fxDiffVal" style="color:var(--text-main);">14</strong></span>
+            <input type="range" id="fxDiff" min="2" max="45" value="14" style="width:68px;" title="Minimum RGB delta to send key update" />
+            <span class="muted">Max Keys/Frame: <strong id="fxMaxKeysVal" style="color:var(--text-main);">20</strong></span>
+            <input type="range" id="fxMaxKeys" min="5" max="61" value="20" style="width:70px;" title="Throttle max USB packets per animation frame" />
+          </div>
+        </div>
+
+        <div id="fxGrid" class="fx-grid"></div>
+      </div>
+
+      <!-- TAB 3: HARDWARE MODES (0-19) -->
+      <div id="tab-hardware" class="tab-pane">
+        <div class="grid-2">
+          <div class="subcard">
+            <div class="subcard-title"><span>Native Onboard Effects (06 16 + 06 0B 0B)</span></div>
+            <div class="field">
+              <label for="selHwMode">Mode (0–19)</label>
+              <select id="selHwMode" style="width:220px;">
+                <option value="0">0 - Off</option>
+                <option value="1" selected>1 - Static</option>
+                <option value="2">2 - Breathing</option>
+                <option value="3">3 - Neon / Swing</option>
+                <option value="4">4 - Color Loop</option>
+                <option value="5">5 - Wave / Stream</option>
+                <option value="6">6 - Ripple / Bloom</option>
+                <option value="7">7 - Vertical Wave</option>
+                <option value="8">8 - Cross Reactive</option>
+                <option value="9">9 - Raindrop</option>
+                <option value="10">10 - Meteor</option>
+                <option value="11">11 - Random Twinkle</option>
+                <option value="12">12 - Flash Trail</option>
+                <option value="13">13 - Spectrum Wave</option>
+                <option value="14">14 - Touch Glow</option>
+                <option value="15">15 - Tide</option>
+                <option value="16">16 - Snake / Flow</option>
+                <option value="17">17 - Pulse</option>
+                <option value="18">18 - Scan</option>
+                <option value="19">19 - Aurora</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Brightness (0–4): <strong id="hwBriVal">4</strong></label>
+              <input type="range" id="hwBri" min="0" max="4" value="4" style="width:170px;" />
+            </div>
+            <div class="field">
+              <label>Speed (0–4): <strong id="hwSpdVal">2</strong></label>
+              <input type="range" id="hwSpd" min="0" max="4" value="2" style="width:170px;" />
+            </div>
+            <div class="field">
+              <label for="selHwDir">Direction (0–3)</label>
+              <select id="selHwDir" style="width:170px;">
+                <option value="0" selected>0 - Forward</option>
+                <option value="1">1 - Reverse</option>
+                <option value="2">2 - Up / Out</option>
+                <option value="3">3 - Down / In</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div class="subcard-title"><span>HSV Color &amp; Mode Control</span></div>
+            <div class="field">
+              <label>Rainbow / Multi-Color</label>
+              <label class="toggle-pill"><input type="checkbox" id="chkHwRainbow" /><span>Rainbow Flag</span></label>
+            </div>
+            <div class="field">
+              <label>Effect Color (HSV Encoded)</label>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="color" id="hwColor" value="#06b6d4" />
+                <input type="text" id="hwHex" value="#06B6D4" maxlength="7" style="width:84px; font-family:var(--font-mono); text-transform:uppercase;" />
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+              <button id="btnApplyHw" class="btn-apply" style="width:100%;">Apply Hardware Mode</button>
+              <button id="btnReturnUL" class="btn-primary" style="width:100%;">Return to User Light (Mode 20)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SAVED PROFILES -->
+      <div id="tab-profiles" class="tab-pane">
+        <div class="grid-2">
+          <div class="subcard">
+            <div class="subcard-title"><span>Save Current 61-Key Layout</span></div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="profileName" placeholder="Profile name..." style="flex:1;" />
+              <button id="btnSaveProfile" class="btn-primary">Save</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <button id="btnExportJson" style="flex:1;">Export JSON</button>
+              <button id="btnImportJson" style="flex:1;">Import JSON</button>
+              <input type="file" id="fileImportJson" accept=".json" style="display:none;" />
+            </div>
+            <p class="muted">Profiles are saved locally in <code>localStorage</code>. Click Rename, Load, or Delete anytime.</p>
+          </div>
+
+          <div class="subcard">
+            <div class="subcard-title"><span>My Profiles</span><span id="profileCount" class="muted">0 saved</span></div>
+            <div id="profileList" class="profile-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: PACKET LOG & DIAGNOSTICS -->
+      <div id="tab-log" class="tab-pane">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div class="toolbar-group">
+            <label class="toggle-pill"><input type="checkbox" id="chkPauseLog" /><span>Pause Log</span></label>
+            <label class="toggle-pill"><input type="checkbox" id="chkVerboseLog" /><span>Log Every Key TX/RX</span></label>
+          </div>
+          <div class="toolbar-group">
+            <button id="btnCopyLogs" class="btn-primary" style="padding:4px 10px;">Copy Logs</button>
+            <button id="btnClearLogs" class="btn-subtle" style="padding:4px 10px;">Clear</button>
+          </div>
+        </div>
+        <div id="terminal" class="terminal"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>Hard-Locked Flash Safety Guard:</strong> Permanently blocks <code>0x10</code>, <code>0x0F</code>, <code>0x55</code>, <code>0x5A</code>, <code>0x12</code> and enforces <code>0x14</code> offset &le; 219 (divisible by 3). Factory reset: hold <strong>Fn + Spacebar (3s)</strong>.</span>
+    <span>Local WebHID Server: <code>python -m http.server 8000</code> &rarr; <code>http://localhost:8000/mk1300v2-ultimate-rgb-studio-v2.1.html</code></span>
+  </footer>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    /* ==========================================================================
+       MK1300 V2 ULTIMATE RGB STUDIO v2.1 (ACK-SYNCED) — COMPLETE ENGINE
+       ========================================================================== */
+
+    // 1. EXACT VERIFIED 61-KEY ANSI HARDWARE SLOT MAP (FROM 06 08 DUMP)
+    const KEYS = [
+      // Row 0 (14 keys)
+      { id:"esc",    label:"Esc",   r:0, w:1,    slot:0,  code:"Escape",       g:"accent" },
+      { id:"k1",     label:"1",     r:0, w:1,    slot:1,  code:"Digit1",       g:"num" },
+      { id:"k2",     label:"2",     r:0, w:1,    slot:2,  code:"Digit2",       g:"num" },
+      { id:"k3",     label:"3",     r:0, w:1,    slot:3,  code:"Digit3",       g:"num" },
+      { id:"k4",     label:"4",     r:0, w:1,    slot:4,  code:"Digit4",       g:"num" },
+      { id:"k5",     label:"5",     r:0, w:1,    slot:5,  code:"Digit5",       g:"num" },
+      { id:"k6",     label:"6",     r:0, w:1,    slot:6,  code:"Digit6",       g:"num" },
+      { id:"k7",     label:"7",     r:0, w:1,    slot:7,  code:"Digit7",       g:"num" },
+      { id:"k8",     label:"8",     r:0, w:1,    slot:8,  code:"Digit8",       g:"num" },
+      { id:"k9",     label:"9",     r:0, w:1,    slot:9,  code:"Digit9",       g:"num" },
+      { id:"k0",     label:"0",     r:0, w:1,    slot:10, code:"Digit0",       g:"num" },
+      { id:"minus",  label:"-",     r:0, w:1,    slot:11, code:"Minus",        g:"num" },
+      { id:"equal",  label:"=",     r:0, w:1,    slot:12, code:"Equal",        g:"num" },
+      { id:"bksp",   label:"Bksp",  r:0, w:2,    slot:13, code:"Backspace",    g:"mod" },
+
+      // Row 1 (14 keys)
+      { id:"tab",    label:"Tab",   r:1, w:1.5,  slot:15, code:"Tab",          g:"mod" },
+      { id:"q",      label:"Q",     r:1, w:1,    slot:16, code:"KeyQ",         g:"alpha" },
+      { id:"w",      label:"W",     r:1, w:1,    slot:17, code:"KeyW", sub:"↑", g:"alpha", wasd:true },
+      { id:"e",      label:"E",     r:1, w:1,    slot:18, code:"KeyE",         g:"alpha" },
+      { id:"r",      label:"R",     r:1, w:1,    slot:19, code:"KeyR",         g:"alpha" },
+      { id:"t",      label:"T",     r:1, w:1,    slot:20, code:"KeyT",         g:"alpha" },
+      { id:"y",      label:"Y",     r:1, w:1,    slot:21, code:"KeyY",         g:"alpha" },
+      { id:"u",      label:"U",     r:1, w:1,    slot:22, code:"KeyU",         g:"alpha" },
+      { id:"i",      label:"I",     r:1, w:1,    slot:23, code:"KeyI",         g:"alpha" },
+      { id:"o",      label:"O",     r:1, w:1,    slot:24, code:"KeyO",         g:"alpha" },
+      { id:"p",      label:"P",     r:1, w:1,    slot:25, code:"KeyP",         g:"alpha" },
+      { id:"lbrack", label:"[",     r:1, w:1,    slot:26, code:"BracketLeft",  g:"alpha" },
+      { id:"rbrack", label:"]",     r:1, w:1,    slot:27, code:"BracketRight", g:"alpha" },
+      { id:"bslash", label:"\\",    r:1, w:1.5,  slot:28, code:"Backslash",    g:"mod" },
+
+      // Row 2 (13 keys)
+      { id:"caps",   label:"Caps",  r:2, w:1.75, slot:30, code:"CapsLock",     g:"mod" },
+      { id:"a",      label:"A",     r:2, w:1,    slot:31, code:"KeyA", sub:"←", g:"alpha", wasd:true },
+      { id:"s",      label:"S",     r:2, w:1,    slot:32, code:"KeyS", sub:"↓", g:"alpha", wasd:true },
+      { id:"d",      label:"D",     r:2, w:1,    slot:33, code:"KeyD", sub:"→", g:"alpha", wasd:true },
+      { id:"f",      label:"F",     r:2, w:1,    slot:34, code:"KeyF",         g:"alpha" },
+      { id:"g",      label:"G",     r:2, w:1,    slot:35, code:"KeyG",         g:"alpha" },
+      { id:"h",      label:"H",     r:2, w:1,    slot:36, code:"KeyH",         g:"alpha" },
+      { id:"j",      label:"J",     r:2, w:1,    slot:37, code:"KeyJ",         g:"alpha" },
+      { id:"k",      label:"K",     r:2, w:1,    slot:38, code:"KeyK",         g:"alpha" },
+      { id:"l",      label:"L",     r:2, w:1,    slot:39, code:"KeyL",         g:"alpha" },
+      { id:"semi",   label:";",     r:2, w:1,    slot:40, code:"Semicolon",    g:"alpha" },
+      { id:"quote",  label:"'",     r:2, w:1,    slot:41, code:"Quote",        g:"alpha" },
+      { id:"enter",  label:"Enter", r:2, w:2.25, slot:43, code:"Enter",        g:"accent" },
+
+      // Row 3 (12 keys)
+      { id:"lshift", label:"Shift", r:3, w:2.25, slot:45, code:"ShiftLeft",    g:"mod" },
+      { id:"z",      label:"Z",     r:3, w:1,    slot:47, code:"KeyZ",         g:"alpha" },
+      { id:"x",      label:"X",     r:3, w:1,    slot:48, code:"KeyX",         g:"alpha" },
+      { id:"c",      label:"C",     r:3, w:1,    slot:49, code:"KeyC",         g:"alpha" },
+      { id:"v",      label:"V",     r:3, w:1,    slot:50, code:"KeyV",         g:"alpha" },
+      { id:"b",      label:"B",     r:3, w:1,    slot:51, code:"KeyB",         g:"alpha" },
+      { id:"n",      label:"N",     r:3, w:1,    slot:52, code:"KeyN",         g:"alpha" },
+      { id:"m",      label:"M",     r:3, w:1,    slot:53, code:"KeyM",         g:"alpha" },
+      { id:"comma",  label:",",     r:3, w:1,    slot:54, code:"Comma",        g:"alpha" },
+      { id:"dot",    label:".",     r:3, w:1,    slot:55, code:"Period",       g:"alpha" },
+      { id:"slash",  label:"/",     r:3, w:1,    slot:56, code:"Slash",        g:"alpha" },
+      { id:"rshift", label:"Shift", r:3, w:2.75, slot:58, code:"ShiftRight",   g:"mod" },
+
+      // Row 4 (8 keys)
+      { id:"lctrl",  label:"Ctrl",  r:4, w:1.25, slot:60, code:"ControlLeft",  g:"mod" },
+      { id:"lwin",   label:"Win",   r:4, w:1.25, slot:61, code:"MetaLeft",     g:"mod" },
+      { id:"lalt",   label:"Alt",   r:4, w:1.25, slot:62, code:"AltLeft",      g:"mod" },
+      { id:"space",  label:"Space", r:4, w:6.25, slot:66, code:"Space",        g:"accent" },
+      { id:"ralt",   label:"Alt",   r:4, w:1.25, slot:70, code:"AltRight",     g:"mod" },
+      { id:"fn",     label:"Fn",    r:4, w:1.25, slot:71, code:"",             g:"mod" },
+      { id:"menu",   label:"Menu",  r:4, w:1.25, slot:72, code:"ContextMenu",  g:"mod" },
+      { id:"rctrl",  label:"Ctrl",  r:4, w:1.25, slot:73, code:"ControlRight", g:"mod" }
+    ];
+
+    // Precompute spatial coordinates (x: 0..15, y: 0..5) and column indices
+    (() => {
+      for (let r = 0; r < 5; r++) {
+        let cx = 0, col = 0;
+        KEYS.filter(k => k.r === r).forEach(k => {
+          k.x = cx + k.w / 2;
+          k.y = r + 0.5;
+          k.col = col++;
+          cx += k.w;
+        });
+      }
+    })();
+
+    const KEY_BY_SLOT = Object.fromEntries(KEYS.map(k => [k.slot, k]));
+    const SWATCHES = [
+      "#FF0000", "#FF5500", "#FACC15", "#22C55E", "#10B981", "#06B6D4",
+      "#3B82F6", "#8B5CF6", "#D946EF", "#EC4899", "#FFFFFF", "#000000"
+    ];
+
+    // HARD-LOCKED FLASH SAFETY CONSTANTS (NON-DISABLEABLE)
+    const FORBIDDEN_OPCODES = new Set([0x10, 0x0F, 0x55, 0x5A, 0x12]);
+    const MAX_0X14_OFFSET = 219; // slot 73 * 3 = 219 -> max byte 221 < 222
+
+    const STORAGE_FAVS     = "mk1300v2_v21_favs";
+    const STORAGE_PROFILES = "mk1300v2_v21_profiles";
+
+    const state = {
+      colors: {},             // UI colors { keyId: "#RRGGBB" }
+      confirmedHwColors: {},  // ONLY updated on actual AA 14 ACK or 06 13 readback { slot: "#RRGGBB" }
+      pendingBrushUpdates: new Map(), // slot -> "#RRGGBB" deduplicated drag queue
+      brushDrainActive: false,
+      activeColor: "#06B6D4",
+      tool: "brush",
+      brightness: 100,
+      isPainting: false,
+      dryRun: false,
+      device: null,
+      inUserLightMode: false,
+      // Single-writer serialized queue & ACK waiter
+      writerTail: Promise.resolve(),
+      pendingAck: null,       // { expectedCmd, resolve, timer }
+      syncEpoch: 0,
+      // Telemetry counters
+      statAcks: 0,
+      statRetries: 0,
+      statTimeouts: 0,
+      // Undo/Redo
+      undoStack: [],
+      redoStack: [],
+      // Presets
+      activePresetId: null,
+      activeCat: "All",
+      favorites: new Set(),
+      slideshowTimer: null,
+      // Animations
+      activeFxId: null,
+      fxRunning: false,
+      fxTick: 0,
+      ripples: [],
+      crosshairs: [],
+      heat: {},
+      snake: [16, 17, 18, 19, 20],
+      snakeDir: 1,
+      raindrops: [],
+      // Audio EQ
+      audioCtx: null,
+      analyser: null,
+      audioData: null,
+      audioStream: null
+    };
+
+    // --- Helpers ---
+    const hexByte = n => (n & 0xFF).toString(16).padStart(2, "0").toUpperCase();
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function hexToRgb(hex) {
+      const n = parseInt((hex || "#000000").replace("#", ""), 16) || 0;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+    function applyBrightnessHex(hex) {
+      const [r, g, b] = hexToRgb(hex);
+      const s = state.brightness / 100;
+      return rgbToHex(r * s, g * s, b * s);
+    }
+    function lerpRgb(c1, c2, t) {
+      t = clamp(t, 0, 1);
+      return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t];
+    }
+    function samplePalette(hexArr, t) {
+      if (hexArr.length === 1) return hexToRgb(hexArr[0]);
+      t = clamp(t, 0, 1);
+      const sc = t * (hexArr.length - 1);
+      const i = Math.min(hexArr.length - 2, Math.floor(sc));
+      return lerpRgb(hexToRgb(hexArr[i]), hexToRgb(hexArr[i + 1]), sc - i);
+    }
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+      const k = n => (n + h / 30) % 12;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+    }
+    function rgbToHsv255(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === rn) h = ((gn - bn) / d) % 6;
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h /= 6; if (h < 0) h += 1;
+      }
+      const s = max === 0 ? 0 : d / max;
+      return [Math.round(h * 255) & 0xFF, Math.round(s * 255) & 0xFF, Math.round(max * 255) & 0xFF];
+    }
+
+    function toast(msg, type = "info") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2900);
+    }
+
+    function logLine(msg, kind = "info") {
+      if (document.getElementById("chkPauseLog").checked && kind !== "err") return;
+      const term = document.getElementById("terminal");
+      const ts = new Date().toLocaleTimeString("en-US", { hour12: false });
+      const div = document.createElement("div");
+      div.className = `log-${kind}`;
+      div.textContent = `[${ts}] ${msg}`;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+      while (term.childNodes.length > 260) term.removeChild(term.firstChild);
+    }
+
+    function updateTelemetryUI() {
+      document.getElementById("statAcks").textContent = state.statAcks;
+      document.getElementById("statRetries").textContent = state.statRetries;
+      document.getElementById("statTimeouts").textContent = state.statTimeouts;
+    }
+
+    function setSyncProgress(done, total, textOverride = null) {
+      const pct = total > 0 ? Math.round((done / total) * 100) : 100;
+      document.getElementById("syncBarFill").style.width = `${pct}%`;
+      document.getElementById("syncStatusLabel").textContent =
+        textOverride || (done >= total ? `Synced ${done}/${total} ✓` : `Syncing ${done}/${total} keys...`);
+    }
+
+    function setKeyPendingVisual(slot, isPending) {
+      const k = KEY_BY_SLOT[slot];
+      if (!k) return;
+      const cap = document.querySelector(`.keycap[data-id="${k.id}"]`);
+      if (cap) cap.classList.toggle("pending", isPending);
+    }
+
+    // ==========================================================================
+    // 2. HARD-LOCKED FLASH SAFETY GUARD & ACK-GATED SINGLE-WRITER TRANSPORT
+    // ==========================================================================
+    function enqueueSingleWriter(taskFn) {
+      const next = state.writerTail.then(taskFn, taskFn);
+      state.writerTail = next.catch(() => {});
+      return next;
+    }
+
+    /**
+     * Lowest-level safeSend(pkt) with non-disableable Flash Safety Guard
+     */
+    async function safeSend(pkt, expectedCmd, label, timeoutMs = 60, waitAck = true) {
+      if (!(pkt instanceof Uint8Array) || pkt.length !== 64) {
+        throw new Error("Packet must be a 64-byte Uint8Array");
+      }
+      const cmd = pkt[1];
+      if (pkt[0] !== 0x06 || FORBIDDEN_OPCODES.has(cmd)) {
+        const msg = `[FLASH GUARD BLOCKED] Forbidden opcode 0x${hexByte(cmd)} rejected!`;
+        logLine(msg, "err");
+        throw new Error(msg);
+      }
+      if (cmd === 0x14) {
+        const offset = pkt[3] | (pkt[4] << 8);
+        if (pkt[2] !== 0x03 || offset < 0 || offset > MAX_0X14_OFFSET || offset % 3 !== 0) {
+          const msg = `[FLASH GUARD BLOCKED] Unsafe 0x14 write (len=0x${hexByte(pkt[2])}, offset=${offset})`;
+          logLine(msg, "err");
+          throw new Error(msg);
+        }
+      }
+
+      const verbose = document.getElementById("chkVerboseLog").checked;
+      if (state.dryRun || !state.device) {
+        if (verbose || cmd !== 0x14) {
+          const hex = Array.from(pkt.slice(0, 16)).map(hexByte).join(" ");
+          logLine(`[DRY-RUN TX] [${label}] | ${hex} ...`, "info");
+        }
+        return new Uint8Array(64); // Simulated ACK in dry-run
+      }
+
+      if (verbose || cmd !== 0x14) {
+        const hex = Array.from(pkt.slice(0, 16)).map(hexByte).join(" ");
+        logLine(`[TX ID:0] [${label}] | ${hex} ...`, "tx");
+      }
+
+      if (!waitAck) {
+        await state.device.sendReport(0, pkt);
+        return null;
+      }
+
+      const ackPromise = new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          if (state.pendingAck && state.pendingAck.expectedCmd === expectedCmd) {
+            state.pendingAck = null;
+          }
+          resolve(null);
+        }, timeoutMs);
+        state.pendingAck = { expectedCmd, resolve, timer };
+      });
+
+      await state.device.sendReport(0, pkt);
+      return await ackPromise;
+    }
+
+    /**
+     * Send a single 06 14 03 key color with ACK handshake, auto-retry (up to 2x), and inter-packet gap.
+     * ONLY updates confirmedHwColors[slot] when AA 14 ACK is actually received!
+     */
+    async function sendKeyWithAckAndRetry(slot, targetHex) {
+      const effHex = applyBrightnessHex(targetHex);
+      const [r, g, b] = hexToRgb(effHex);
+      const off = slot * 3;
+      const pkt = new Uint8Array(64);
+      pkt[0] = 0x06;
+      pkt[1] = 0x14;
+      pkt[2] = 0x03;
+      pkt[3] = off & 0xFF;
+      pkt[4] = (off >> 8) & 0xFF;
+      pkt[8] = r;
+      pkt[9] = g;
+      pkt[10] = b;
+
+      const useAck = document.getElementById("chkAckHandshake").checked;
+      const gapMs = parseInt(document.getElementById("pktGapSlider").value, 10) || 0;
+
+      if (!useAck) {
+        await safeSend(pkt, 0x14, `KEY #${slot} ${effHex}`, 60, false);
+        if (gapMs > 0 && state.device && !state.dryRun) await sleep(gapMs);
+        setKeyPendingVisual(slot, false);
+        return true;
+      }
+
+      for (let attempt = 0; attempt <= 2; attempt++) {
+        const rx = await safeSend(pkt, 0x14, `KEY #${slot} ${effHex}`, 60, true);
+        if (rx) {
+          state.statAcks++;
+          state.confirmedHwColors[slot] = effHex;
+          setKeyPendingVisual(slot, false);
+          if (gapMs > 0 && state.device && !state.dryRun) await sleep(gapMs);
+          return true;
+        }
+        if (attempt < 2) {
+          state.statRetries++;
+          logLine(`[RETRY ${attempt + 1}/2] Slot #${slot} (no AA 14 ACK), backing off 15ms...`, "retry");
+          await sleep(15);
+        } else {
+          state.statTimeouts++;
+          logLine(`[WARN] Slot #${slot} timed out after 2 retries (not marked confirmed).`, "warn");
+        }
+      }
+      return false;
+    }
+
+    // ==========================================================================
+    // 3. EXACT VERIFIED MAIGA PROTOCOL OPERATIONS
+    // ==========================================================================
+
+    // Enter User Light (Mode 20) — ONLY called when not already in Mode 20 or when forced
+    async function enterUserLightMode(force = false) {
+      if (state.inUserLightMode && !force) return;
+      await enqueueSingleWriter(async () => {
+        if (state.inUserLightMode && !force) return;
+        const p1 = new Uint8Array(64);
+        p1[0] = 0x06; p1[1] = 0x16; p1[5] = 0x01; p1[7] = 0x14;
+        await safeSend(p1, 0x16, "SELECT MODE 20 (06 16)", 120, true);
+        await sleep(15);
+
+        const p2 = new Uint8Array(64);
+        p2[0] = 0x06; p2[1] = 0x0B; p2[2] = 0x0B; p2[5] = 0x01;
+        p2[7] = 0x14; p2[12] = 0x08; p2[15] = 0x0D;
+        await safeSend(p2, 0x0B, "SET USER LIGHT MODE 20 (06 0B 0B)", 120, true);
+        await sleep(45); // Mandatory 45ms MCU settle delay!
+
+        state.inUserLightMode = true;
+        logLine("[ACK ✓] User Light (Mode 20) active and settled.", "ack");
+      });
+    }
+
+    // Readback 225-byte LED buffer via 06 13 3A (offsets 0, 56, 112, 168, 224)
+    async function readKeyboardLedBuffer() {
+      const buf = new Uint8Array(225);
+      let okChunks = 0;
+      const chunks = [
+        { off: 0, len: 56 },
+        { off: 56, len: 56 },
+        { off: 112, len: 56 },
+        { off: 168, len: 56 },
+        { off: 224, len: 1 }
+      ];
+
+      await enqueueSingleWriter(async () => {
+        for (const ch of chunks) {
+          const pkt = new Uint8Array(64);
+          pkt[0] = 0x06; pkt[1] = 0x13; pkt[2] = 0x3A;
+          pkt[3] = ch.off & 0xFF; pkt[4] = (ch.off >> 8) & 0xFF;
+          const rx = await safeSend(pkt, 0x13, `READ 06 13 Off:${ch.off}`, 140, true);
+          if (rx && rx.length >= 8 + ch.len) {
+            okChunks++;
+            for (let i = 0; i < ch.len; i++) buf[ch.off + i] = rx[8 + i];
+          }
+          await sleep(5);
+        }
+      });
+      return { buf, okChunks };
+    }
+
+    async function readFromKBToUI() {
+      if (!state.device || state.dryRun) {
+        toast("Connect MK1300 V2 (and disable Dry-Run) to read from KB.", "warn");
+        return;
+      }
+      await stopAnimation();
+      setSyncProgress(0, 5, "Reading 06 13...");
+      const { buf, okChunks } = await readKeyboardLedBuffer();
+      if (okChunks > 0) {
+        pushUndo();
+        KEYS.forEach(k => {
+          const p = k.slot * 3;
+          const hex = rgbToHex(buf[p], buf[p + 1], buf[p + 2]);
+          state.colors[k.id] = hex;
+          state.confirmedHwColors[k.slot] = hex;
+          setKeyPendingVisual(k.slot, false);
+        });
+        updateKeyboardVisuals();
+        setSyncProgress(61, 61, "Read 61/61 from KB ✓");
+        toast("Read 61-key layout from keyboard!", "ok");
+      } else {
+        setSyncProgress(0, 61, "Readback failed");
+        toast("No 06 13 readback reply received.", "warn");
+      }
+    }
+
+    // Auto-Verify via 06 13 & Repair any mismatched keys
+    async function verifyAndRepairKB() {
+      if (!state.device || state.dryRun) {
+        toast("Connect MK1300 V2 to verify & repair.", "warn");
+        return;
+      }
+      await stopAnimation();
+      setSyncProgress(0, 61, "Verifying via 06 13...");
+      const { buf, okChunks } = await readKeyboardLedBuffer();
+      if (okChunks === 0) {
+        toast("Verify failed: no 06 13 response.", "err");
+        return;
+      }
+
+      const mismatched = [];
+      KEYS.forEach(k => {
+        const p = k.slot * 3;
+        const hwHex = rgbToHex(buf[p], buf[p + 1], buf[p + 2]);
+        state.confirmedHwColors[k.slot] = hwHex;
+        const targetHex = applyBrightnessHex(state.colors[k.id] || "#000000");
+        if (hwHex !== targetHex) {
+          mismatched.push(k);
+          setKeyPendingVisual(k.slot, true);
+        } else {
+          setKeyPendingVisual(k.slot, false);
+        }
+      });
+
+      if (!mismatched.length) {
+        setSyncProgress(61, 61, "Verified 61/61 Match ✓");
+        logLine("[ACK ✓] Verify & Repair: All 61 keys match hardware buffer 100%!", "ack");
+        toast("All 61 keys verified 100%!", "ok");
+        return;
+      }
+
+      logLine(`[WARN] Verify found ${mismatched.length} mismatched keys. Repairing...`, "warn");
+      await syncKeysBatch(mismatched, `Repair ${mismatched.length} keys`);
+      toast(`Repaired ${mismatched.length} mismatched keys!`, "ok");
+    }
+
+    // Core Batch Sync (used by Preset Clicks, Force Full Resync, Undo/Redo, Zones)
+    async function syncKeysBatch(keysToSync, label = "Sync") {
+      const myEpoch = ++state.syncEpoch;
+      keysToSync.forEach(k => setKeyPendingVisual(k.slot, true));
+
+      await enterUserLightMode(false);
+
+      await enqueueSingleWriter(async () => {
+        const total = keysToSync.length;
+        let done = 0;
+        for (const k of keysToSync) {
+          if (state.syncEpoch !== myEpoch) return; // Preempted by newer preset/action
+          await sendKeyWithAckAndRetry(k.slot, state.colors[k.id] || "#000000");
+          done++;
+          setSyncProgress(done, total);
+          updateTelemetryUI();
+        }
+        if (state.syncEpoch === myEpoch) {
+          setSyncProgress(total, total, `Synced ${total}/${total} ✓`);
+          logLine(`[ACK ✓] ${label}: Synced ${total}/${total} keys.`, "ack");
+        }
+      });
+    }
+
+    // Deduplicated Brush Drag Queue Drainer
+    function enqueueBrushKey(slot, hex) {
+      state.pendingBrushUpdates.set(slot, hex);
+      setKeyPendingVisual(slot, true);
+      if (state.brushDrainActive) return;
+      state.brushDrainActive = true;
+
+      enqueueSingleWriter(async () => {
+        try {
+          if (!state.inUserLightMode) {
+            const p1 = new Uint8Array(64);
+            p1[0] = 0x06; p1[1] = 0x16; p1[5] = 0x01; p1[7] = 0x14;
+            await safeSend(p1, 0x16, "SELECT MODE 20", 120, true);
+            await sleep(15);
+            const p2 = new Uint8Array(64);
+            p2[0] = 0x06; p2[1] = 0x0B; p2[2] = 0x0B; p2[5] = 0x01;
+            p2[7] = 0x14; p2[12] = 0x08; p2[15] = 0x0D;
+            await safeSend(p2, 0x0B, "SET MODE 20", 120, true);
+            await sleep(45);
+            state.inUserLightMode = true;
+          }
+          while (state.pendingBrushUpdates.size > 0) {
+            const [slot, hex] = state.pendingBrushUpdates.entries().next().value;
+            state.pendingBrushUpdates.delete(slot);
+            await sendKeyWithAckAndRetry(slot, hex);
+            updateTelemetryUI();
+          }
+        } finally {
+          state.brushDrainActive = false;
+        }
+      });
+    }
+
+    // ==========================================================================
+    // 4. WEB-HID CONNECTION (STRICT 0xFF00 + PERSISTENT SINGLE RX LISTENER)
+    // ==========================================================================
+    async function openDevice(dev) {
+      if (!dev.opened) await dev.open();
+      state.device = dev;
+      state.inUserLightMode = false;
+      state.confirmedHwColors = {};
+
+      if (!dev._v21RxBound) {
+        dev._v21RxBound = true;
+        dev.addEventListener("inputreport", (e) => {
+          const data = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+          if (state.pendingAck && data.length >= 2 && data[0] === 0xAA && data[1] === state.pendingAck.expectedCmd) {
+            const w = state.pendingAck;
+            state.pendingAck = null;
+            clearTimeout(w.timer);
+            w.resolve(data);
+          }
+          if (document.getElementById("chkVerboseLog").checked) {
+            const hex = Array.from(data.slice(0, 16)).map(hexByte).join(" ");
+            logLine(`[RX ID:${e.reportId}] | ${hex} ...`, "rx");
+          }
+        });
+      }
+
+      const pill = document.getElementById("statusPill");
+      pill.classList.add("connected");
+      const pidHex = dev.productId.toString(16).padStart(4, "0").toUpperCase();
+      document.getElementById("statusText").textContent = `${dev.productName || "MK1300 V2"} (36AE:${pidHex})`;
+      logLine(`CONNECTED: "${dev.productName || "MK1300 V2"}" VID:0x36AE PID:0x${pidHex}`, "ack");
+      toast("Connected! Entering User Light (Mode 20)...", "ok");
+      await enterUserLightMode(true);
+    }
+
+    async function connectFF00() {
+      if (!("hid" in navigator)) {
+        toast("WebHID unavailable here. Download Studio (.html) and run via localhost.", "err");
+        return;
+      }
+      try {
+        const devs = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x36AE, usagePage: 0xFF00 }] });
+        if (devs && devs.length) await openDevice(devs[0]);
+      } catch (err) { logLine(`[ERR] ${err.message}`, "err"); }
+    }
+
+    async function scanAll36AE() {
+      if (!("hid" in navigator)) {
+        toast("WebHID unavailable here. Download Studio (.html) and run via localhost.", "err");
+        return;
+      }
+      try {
+        const devs = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x36AE }] });
+        const writable = devs.filter(d => (d.collections || []).some(c => (c.outputReports || []).length > 0));
+        if (!writable.length) {
+          toast("Rejected read-only SDMulti. Pick the writable Gaming Keyboard interface.", "warn");
+          return;
+        }
+        await openDevice(writable[0]);
+      } catch (err) { logLine(`[ERR] ${err.message}`, "err"); }
+    }
+
+    // ==========================================================================
+    // 5. 154 BAKED-IN STATIC PRESETS
+    // ==========================================================================
+    function buildPresetColors(recipe) {
+      const map = {};
+      const wasdSet = new Set(["w", "a", "s", "d"]);
+      const vimSet = new Set(["h", "j", "k", "l"]);
+      const homeSet = new Set(["a", "s", "d", "f", "j", "k", "l", "semi"]);
+
+      KEYS.forEach(k => {
+        let rgb = [0, 0, 0];
+        const t = recipe.t;
+        if (t === "zones") {
+          const base = hexToRgb(recipe.a);
+          const mod = hexToRgb(recipe.m || recipe.a);
+          const num = hexToRgb(recipe.n || recipe.a);
+          const acc = hexToRgb(recipe.ac || recipe.m || recipe.a);
+          const wasd = hexToRgb(recipe.w || recipe.ac || recipe.a);
+          if (recipe.w && wasdSet.has(k.id)) rgb = wasd;
+          else if (k.g === "accent") rgb = acc;
+          else if (k.g === "mod") rgb = mod;
+          else if (k.g === "num") rgb = num;
+          else rgb = base;
+          if (recipe.extra && recipe.extra[k.id]) rgb = hexToRgb(recipe.extra[k.id]);
+        } else if (t === "gradH") rgb = samplePalette(recipe.p, k.x / 15);
+        else if (t === "gradV") rgb = samplePalette(recipe.p, k.r / 4);
+        else if (t === "gradD") rgb = samplePalette(recipe.p, (k.x / 15 + k.r / 4) / 2);
+        else if (t === "radial") rgb = samplePalette(recipe.p, clamp(Math.hypot((k.x - 7.5) / 7.5, (k.y - 2.5) / 2.5), 0, 1));
+        else if (t === "checker") rgb = hexToRgb(((k.r + k.col) % 2 === 0) ? recipe.p[0] : recipe.p[1]);
+        else if (t === "stripes") rgb = hexToRgb(recipe.p[Math.floor(k.x / (recipe.w || 2.5)) % recipe.p.length]);
+        else if (t === "split") rgb = hexToRgb(k.x < 7.5 ? recipe.p[0] : recipe.p[1]);
+        else if (t === "border") {
+          const edge = k.r === 0 || k.r === 4 || k.col === 0 || k.id === "bksp" || k.id === "bslash" || k.id === "enter" || k.id === "rshift" || k.id === "rctrl";
+          rgb = hexToRgb(edge ? recipe.p[0] : recipe.p[1]);
+        } else if (t === "slash") rgb = hexToRgb(Math.abs((k.x / 15) - (k.r / 4)) < 0.22 ? recipe.p[0] : recipe.p[1]);
+        else if (t === "xcross") {
+          const v1 = Math.abs((k.x / 15) - (k.r / 4)), v2 = Math.abs((1 - k.x / 15) - (k.r / 4));
+          rgb = hexToRgb((v1 < 0.18 || v2 < 0.18) ? recipe.p[0] : recipe.p[1]);
+        } else if (t === "flagH") {
+          rgb = hexToRgb(recipe.p[Math.min(recipe.p.length - 1, Math.floor((k.r / 5) * recipe.p.length))]);
+          if (recipe.center && Math.hypot(k.x - 7.5, k.y - 2.5) < 1.6) rgb = hexToRgb(recipe.center);
+        } else if (t === "flagV") {
+          rgb = hexToRgb(recipe.p[Math.min(recipe.p.length - 1, Math.floor((k.x / 15) * recipe.p.length))]);
+        } else if (t === "util") {
+          rgb = hexToRgb(recipe.base);
+          if (recipe.mode === "vim" && vimSet.has(k.id)) rgb = hexToRgb(recipe.hi);
+          if (recipe.mode === "home" && homeSet.has(k.id)) rgb = hexToRgb(recipe.hi);
+          if (recipe.mode === "fingers") {
+            const cols = ["#EF4444", "#F59E0B", "#10B981", "#06B6D4", "#3B82F6", "#8B5CF6", "#EC4899"];
+            rgb = hexToRgb(cols[Math.min(6, Math.floor(k.x / 2.2))]);
+          }
+          if (recipe.mode === "piano") rgb = hexToRgb((k.r === 1 && k.col % 2 === 1) ? "#1E293B" : (k.r === 2 ? "#FFFFFF" : "#0F172A"));
+          if (recipe.mode === "fnarrows" && (wasdSet.has(k.id) || k.id === "fn")) rgb = hexToRgb(recipe.hi);
+        }
+        map[k.id] = rgbToHex(rgb[0], rgb[1], rgb[2]);
+      });
+      return map;
+    }
+
+    const PRESET_DEFS = [
+      // GAMING (24)
+      ["Valorant Jett", "Gaming", { t:"zones", a:"#38BDF8", m:"#E2E8F0", n:"#0284C7", ac:"#06B6D4", w:"#FFFFFF" }],
+      ["Valorant Reyna", "Gaming", { t:"zones", a:"#7E22CE", m:"#1E1B4B", n:"#A855F7", ac:"#EC4899", w:"#F472B6" }],
+      ["Valorant Viper", "Gaming", { t:"zones", a:"#15803D", m:"#052E16", n:"#22C55E", ac:"#4ADE80", w:"#86EFAC" }],
+      ["Valorant Killjoy", "Gaming", { t:"zones", a:"#FACC15", m:"#4C1D95", n:"#EAB308", ac:"#EC4899", w:"#FEF08A" }],
+      ["Valorant Neon", "Gaming", { t:"zones", a:"#0284C7", m:"#1E3A8A", n:"#38BDF8", ac:"#FACC15", w:"#00F5FF" }],
+      ["Valorant Omen", "Gaming", { t:"zones", a:"#312E81", m:"#0F172A", n:"#4F46E5", ac:"#38BDF8", w:"#818CF8" }],
+      ["Valorant Phoenix", "Gaming", { t:"zones", a:"#EA580C", m:"#431407", n:"#F97316", ac:"#FACC15", w:"#FF2A00" }],
+      ["Valorant Chamber", "Gaming", { t:"zones", a:"#CA8A04", m:"#1E293B", n:"#EAB308", ac:"#38BDF8", w:"#FDE047" }],
+      ["CS2 Tactical", "Gaming", { t:"zones", a:"#1E293B", m:"#0F172A", n:"#F59E0B", ac:"#F97316", w:"#38BDF8" }],
+      ["Minecraft Grass", "Gaming", { t:"gradV", p:["#22C55E", "#16A34A", "#854D0E", "#713F12", "#422006"] }],
+      ["GTA V Vice", "Gaming", { t:"gradH", p:["#FF007F", "#FF7F50", "#00F5FF"] }],
+      ["Fortnite Storm", "Gaming", { t:"zones", a:"#7C3AED", m:"#1E1B4B", n:"#38BDF8", ac:"#FACC15", w:"#E879F9" }],
+      ["Apex Legends", "Gaming", { t:"zones", a:"#991B1B", m:"#18181B", n:"#EF4444", ac:"#FFFFFF", w:"#FF2A2A" }],
+      ["League of Legends", "Gaming", { t:"zones", a:"#0E7490", m:"#1E293B", n:"#CA8A04", ac:"#FACC15", w:"#38BDF8", extra:{q:"#00F5FF",w:"#00F5FF",e:"#00F5FF",r:"#FACC15",d:"#F97316",f:"#FACC15"} }],
+      ["Elden Ring Gold", "Gaming", { t:"zones", a:"#713F12", m:"#1C1917", n:"#CA8A04", ac:"#FACC15", w:"#FEF08A" }],
+      ["Hollow Knight", "Gaming", { t:"zones", a:"#1E293B", m:"#090D16", n:"#38BDF8", ac:"#E2E8F0", w:"#FFFFFF" }],
+      ["Osu! Pink", "Gaming", { t:"zones", a:"#1F122B", m:"#3B0764", n:"#EC4899", ac:"#F472B6", extra:{z:"#FF007F",x:"#FF007F"} }],
+      ["Cyberpunk 2077", "Gaming", { t:"zones", a:"#FACC15", m:"#06B6D4", n:"#EC4899", ac:"#EF4444", w:"#00F5FF" }],
+      ["Doom Eternal", "Gaming", { t:"zones", a:"#7F1D1D", m:"#1C1917", n:"#EA580C", ac:"#FF2A00", w:"#FACC15" }],
+      ["Call of Duty", "Gaming", { t:"zones", a:"#14532D", m:"#0F172A", n:"#22C55E", ac:"#F59E0B", w:"#4ADE80" }],
+      ["Overwatch", "Gaming", { t:"zones", a:"#E2E8F0", m:"#334155", n:"#F97316", ac:"#F97316", w:"#38BDF8" }],
+      ["Rocket League", "Gaming", { t:"split", p:["#2563EB", "#F97316"] }],
+      ["Helldivers 2", "Gaming", { t:"zones", a:"#18181B", m:"#27272A", n:"#FACC15", ac:"#FACC15", w:"#FEF08A" }],
+      ["Dota 2 Crimson", "Gaming", { t:"zones", a:"#7F1D1D", m:"#18181B", n:"#DC2626", ac:"#F97316", w:"#EF4444" }],
+      // ANIME & POP (22)
+      ["Evangelion 01", "Anime & Pop", { t:"zones", a:"#7E22CE", m:"#16A34A", n:"#9333EA", ac:"#22C55E", w:"#A3E635" }],
+      ["Evangelion 02", "Anime & Pop", { t:"zones", a:"#DC2626", m:"#EA580C", n:"#FACC15", ac:"#FFFFFF", w:"#FF5500" }],
+      ["Edgerunners Lucy", "Anime & Pop", { t:"gradH", p:["#F472B6", "#A855F7", "#06B6D4", "#FACC15"] }],
+      ["Akatsuki Cloud", "Anime & Pop", { t:"zones", a:"#111827", m:"#7F1D1D", n:"#DC2626", ac:"#EF4444", w:"#FF0000" }],
+      ["Gojo Hollow Purple", "Anime & Pop", { t:"gradH", p:["#2563EB", "#9333EA", "#EF4444"] }],
+      ["Sukuna Shrine", "Anime & Pop", { t:"zones", a:"#991B1B", m:"#09090B", n:"#F43F5E", ac:"#FF0044", w:"#FB7185" }],
+      ["Tanjiro Check", "Anime & Pop", { t:"checker", p:["#10B981", "#09090B"] }],
+      ["Zenitsu Thunder", "Anime & Pop", { t:"gradH", p:["#FACC15", "#F97316", "#FEF08A"] }],
+      ["Nezuko Bamboo", "Anime & Pop", { t:"zones", a:"#EC4899", m:"#18181B", n:"#22C55E", ac:"#F472B6", w:"#4ADE80" }],
+      ["Chainsaw Man", "Anime & Pop", { t:"zones", a:"#EA580C", m:"#18181B", n:"#DC2626", ac:"#FACC15", w:"#EF4444" }],
+      ["Luffy Gear 5", "Anime & Pop", { t:"zones", a:"#F8FAFC", m:"#C084FC", n:"#E2E8F0", ac:"#FACC15", w:"#FFFFFF" }],
+      ["Super Saiyan", "Anime & Pop", { t:"gradV", p:["#FEF08A", "#FACC15", "#F59E0B", "#EA580C", "#2563EB"] }],
+      ["Ultra Instinct", "Anime & Pop", { t:"gradH", p:["#E2E8F0", "#38BDF8", "#818CF8", "#E2E8F0"] }],
+      ["Berserk Eclipse", "Anime & Pop", { t:"radial", p:["#09090B", "#991B1B", "#EF4444"] }],
+      ["Cowboy Bebop", "Anime & Pop", { t:"zones", a:"#1E3A8A", m:"#B91C1C", n:"#FACC15", ac:"#F59E0B", w:"#38BDF8" }],
+      ["Initial D AE86", "Anime & Pop", { t:"split", p:["#FFFFFF", "#18181B"] }],
+      ["Miles Morales", "Anime & Pop", { t:"zones", a:"#09090B", m:"#DC2626", n:"#EF4444", ac:"#FF0033", w:"#FF2A2A" }],
+      ["Iron Man Mark", "Anime & Pop", { t:"zones", a:"#B91C1C", m:"#CA8A04", n:"#FACC15", ac:"#38BDF8", w:"#00F5FF" }],
+      ["Batman Beyond", "Anime & Pop", { t:"zones", a:"#0F172A", m:"#1E293B", n:"#DC2626", ac:"#EF4444", w:"#FF0000" }],
+      ["Lightsaber Duel", "Anime & Pop", { t:"split", p:["#00D4FF", "#FF0022"] }],
+      ["Naruto Nine-Tails", "Anime & Pop", { t:"gradH", p:["#FF4500", "#F97316", "#FACC15"] }],
+      ["Attack on Titan", "Anime & Pop", { t:"zones", a:"#14532D", m:"#78350F", n:"#E2E8F0", ac:"#DC2626", w:"#22C55E" }],
+      // KEYCAP CLASSICS (32)
+      ["GMK Laser", "Keycap Classics", { t:"zones", a:"#4C1D95", m:"#1E1B4B", n:"#EC4899", ac:"#06B6D4", w:"#FF007F" }],
+      ["GMK Olivia", "Keycap Classics", { t:"zones", a:"#F8FAFC", m:"#27272A", n:"#27272A", ac:"#F472B6", w:"#FBCFE8" }],
+      ["GMK Striker", "Keycap Classics", { t:"zones", a:"#1D4ED8", m:"#1E3A8A", n:"#2563EB", ac:"#FFFFFF", w:"#60A5FA" }],
+      ["GMK Botanical", "Keycap Classics", { t:"zones", a:"#D1FAE5", m:"#065F46", n:"#047857", ac:"#10B981", w:"#34D399" }],
+      ["GMK Dracula", "Keycap Classics", { t:"zones", a:"#282A36", m:"#44475A", n:"#BD93F9", ac:"#FF79C6", w:"#50FA7B" }],
+      ["GMK Red Samurai", "Keycap Classics", { t:"zones", a:"#7F1D1D", m:"#18181B", n:"#991B1B", ac:"#FACC15", w:"#EF4444" }],
+      ["GMK Mizu", "Keycap Classics", { t:"zones", a:"#E0F2FE", m:"#38BDF8", n:"#0284C7", ac:"#0F172A", w:"#7DD3FC" }],
+      ["GMK Vaporwave", "Keycap Classics", { t:"zones", a:"#6D28D9", m:"#1E1B4B", n:"#EC4899", ac:"#06B6D4", w:"#F472B6" }],
+      ["GMK Mecha-01", "Keycap Classics", { t:"zones", a:"#581C87", m:"#14532D", n:"#9333EA", ac:"#22C55E", w:"#4ADE80" }],
+      ["GMK Bento", "Keycap Classics", { t:"zones", a:"#F1F5F9", m:"#1E3A8A", n:"#1E3A8A", ac:"#FB7185", w:"#F43F5E" }],
+      ["GMK HyperFuse", "Keycap Classics", { t:"zones", a:"#CBD5E1", m:"#475569", n:"#06B6D4", ac:"#A855F7", w:"#22D3EE" }],
+      ["GMK Carbon", "Keycap Classics", { t:"zones", a:"#FEF3C7", m:"#3F3F46", n:"#F97316", ac:"#EA580C", w:"#FB923C" }],
+      ["GMK 8008", "Keycap Classics", { t:"zones", a:"#475569", m:"#1E293B", n:"#334155", ac:"#EC4899", w:"#F472B6" }],
+      ["GMK Metropolis", "Keycap Classics", { t:"zones", a:"#0F172A", m:"#1E293B", n:"#06B6D4", ac:"#FACC15", w:"#EF4444" }],
+      ["GMK Pulse", "Keycap Classics", { t:"zones", a:"#09090B", m:"#0891B2", n:"#06B6D4", ac:"#22D3EE", w:"#00F5FF" }],
+      ["GMK Norse", "Keycap Classics", { t:"zones", a:"#1E293B", m:"#0F172A", n:"#38BDF8", ac:"#94A3B8", w:"#7DD3FC" }],
+      ["GMK Cafe", "Keycap Classics", { t:"zones", a:"#FEF3C7", m:"#451A03", n:"#78350F", ac:"#D97706", w:"#F59E0B" }],
+      ["GMK Sakura", "Keycap Classics", { t:"zones", a:"#FCE7F3", m:"#F472B6", n:"#F9A8D4", ac:"#EC4899", w:"#FFFFFF" }],
+      ["GMK Taro", "Keycap Classics", { t:"zones", a:"#E9D5FF", m:"#581C87", n:"#7E22CE", ac:"#2DD4BF", w:"#C084FC" }],
+      ["GMK Darling", "Keycap Classics", { t:"zones", a:"#FCE7F3", m:"#F43F5E", n:"#FB7185", ac:"#E11D48", w:"#FFFFFF" }],
+      ["GMK Hammerhead", "Keycap Classics", { t:"zones", a:"#1E293B", m:"#0F766E", n:"#14B8A6", ac:"#2DD4BF", w:"#5EEAD4" }],
+      ["GMK Midnight Rnbw", "Keycap Classics", { t:"gradH", p:["#EF4444", "#F59E0B", "#10B981", "#06B6D4", "#8B5CF6", "#EC4899"] }],
+      ["Catppuccin Mocha", "Keycap Classics", { t:"zones", a:"#313244", m:"#1E1E2E", n:"#CBA6F7", ac:"#F5C2E7", w:"#89B4FA" }],
+      ["Nord Frost", "Keycap Classics", { t:"zones", a:"#3B4252", m:"#2E3440", n:"#88C0D0", ac:"#81A1C1", w:"#8FBCBB" }],
+      ["Gruvbox Warm", "Keycap Classics", { t:"zones", a:"#3C3836", m:"#282828", n:"#FABD2F", ac:"#FE8019", w:"#B8BB26" }],
+      ["Tokyo Night", "Keycap Classics", { t:"zones", a:"#1A1B26", m:"#24283B", n:"#7AA2F7", ac:"#BB9AF7", w:"#7DCFFF" }],
+      ["Synthwave '84", "Keycap Classics", { t:"gradV", p:["#FF007F", "#D946EF", "#8B5CF6", "#3B82F6", "#06B6D4"] }],
+      ["Rose Pine", "Keycap Classics", { t:"zones", a:"#191724", m:"#26233A", n:"#EBBCBA", ac:"#C4A7E7", w:"#9CCFD8" }],
+      ["Monokai Pro", "Keycap Classics", { t:"zones", a:"#2D2A2E", m:"#403E41", n:"#FFD866", ac:"#FF6188", w:"#A9DC76" }],
+      ["Solarized Dark", "Keycap Classics", { t:"zones", a:"#002B36", m:"#073642", n:"#268BD2", ac:"#2AA198", w:"#B58900" }],
+      ["One Dark Pro", "Keycap Classics", { t:"zones", a:"#282C34", m:"#21252B", n:"#61AFEF", ac:"#C678DD", w:"#98C379" }],
+      ["Ayu Mirage", "Keycap Classics", { t:"zones", a:"#1F2430", m:"#232834", n:"#FFCC66", ac:"#5CCFE6", w:"#BAE67E" }],
+      // GRADIENTS & PATTERNS (30)
+      ["Sunset Horizon", "Gradients & Patterns", { t:"gradV", p:["#4C1D95", "#BE185D", "#EA580C", "#FACC15", "#FEF08A"] }],
+      ["Miami Vice", "Gradients & Patterns", { t:"gradH", p:["#00F5FF", "#06B6D4", "#EC4899", "#FF007F"] }],
+      ["Cotton Candy", "Gradients & Patterns", { t:"gradH", p:["#38BDF8", "#A5F3FC", "#FBCFE8", "#F472B6"] }],
+      ["Northern Lights", "Gradients & Patterns", { t:"gradH", p:["#10B981", "#06B6D4", "#3B82F6", "#8B5CF6"] }],
+      ["Deep Ocean", "Gradients & Patterns", { t:"gradV", p:["#38BDF8", "#0284C7", "#1D4ED8", "#1E3A8A", "#0F172A"] }],
+      ["Lava Flow", "Gradients & Patterns", { t:"gradH", p:["#7F1D1D", "#DC2626", "#F97316", "#FACC15", "#DC2626"] }],
+      ["Toxic Acid", "Gradients & Patterns", { t:"gradH", p:["#14532D", "#22C55E", "#A3E635", "#22C55E"] }],
+      ["Cyber Neon", "Gradients & Patterns", { t:"gradD", p:["#00F5FF", "#8B5CF6", "#FF007F"] }],
+      ["Pastel Rainbow", "Gradients & Patterns", { t:"gradH", p:["#FCA5A5", "#FDE68A", "#A7F3D0", "#BAE6FD", "#DDD6FE", "#FBCFE8"] }],
+      ["Full Spectrum H", "Gradients & Patterns", { t:"gradH", p:["#FF0000", "#FF8800", "#FFFF00", "#00FF00", "#00FFFF", "#0000FF", "#FF00FF"] }],
+      ["Vertical Rainbow", "Gradients & Patterns", { t:"gradV", p:["#FF0000", "#FFAA00", "#00FF00", "#00AAFF", "#AA00FF"] }],
+      ["Diagonal Prism", "Gradients & Patterns", { t:"gradD", p:["#FF0044", "#FACC15", "#10B981", "#06B6D4", "#8B5CF6"] }],
+      ["Radial Sunburst", "Gradients & Patterns", { t:"radial", p:["#FFFFFF", "#FACC15", "#F97316", "#DC2626"] }],
+      ["Neon Checkerboard", "Gradients & Patterns", { t:"checker", p:["#06B6D4", "#EC4899"] }],
+      ["Vapor Checkerboard", "Gradients & Patterns", { t:"checker", p:["#8B5CF6", "#00F5FF"] }],
+      ["B&W Chess", "Gradients & Patterns", { t:"checker", p:["#FFFFFF", "#0F172A"] }],
+      ["Center Spotlight", "Gradients & Patterns", { t:"radial", p:["#FFFFFF", "#38BDF8", "#0F172A"] }],
+      ["Heat Core", "Gradients & Patterns", { t:"radial", p:["#FEF08A", "#F97316", "#991B1B", "#18181B"] }],
+      ["Ice Core", "Gradients & Patterns", { t:"radial", p:["#FFFFFF", "#67E8F9", "#0284C7", "#0F172A"] }],
+      ["Split Fire & Ice", "Gradients & Patterns", { t:"split", p:["#FF4500", "#00D4FF"] }],
+      ["Portal Orange/Blue", "Gradients & Patterns", { t:"split", p:["#FF6600", "#00A2FF"] }],
+      ["Matrix Split", "Gradients & Patterns", { t:"split", p:["#22C55E", "#06B6D4"] }],
+      ["Cyber Stripes", "Gradients & Patterns", { t:"stripes", p:["#06B6D4", "#8B5CF6", "#EC4899"], w:2.5 }],
+      ["Candy Stripes", "Gradients & Patterns", { t:"stripes", p:["#FF0055", "#FFFFFF"], w:2 }],
+      ["Neon Border Frame", "Gradients & Patterns", { t:"border", p:["#00F5FF", "#1E1B4B"] }],
+      ["Gold Frame", "Gradients & Patterns", { t:"border", p:["#FACC15", "#18181B"] }],
+      ["Diagonal Slash", "Gradients & Patterns", { t:"slash", p:["#FF007F", "#0F172A"] }],
+      ["X-Cross Neon", "Gradients & Patterns", { t:"xcross", p:["#00F5FF", "#1E1B4B"] }],
+      ["Diamond Core", "Gradients & Patterns", { t:"radial", p:["#EC4899", "#8B5CF6", "#06B6D4"] }],
+      ["Piano Keys", "Gradients & Patterns", { t:"util", base:"#0F172A", mode:"piano" }],
+      // VIBES & FLAGS (24)
+      ["India Tiranga", "Vibes & Flags", { t:"flagH", p:["#FF9933", "#FFFFFF", "#138808"], center:"#000080" }],
+      ["Japan Rising Sun", "Vibes & Flags", { t:"flagH", p:["#FFFFFF", "#FFFFFF", "#FFFFFF"], center:"#BC002D" }],
+      ["USA Stars & Stripes", "Vibes & Flags", { t:"flagV", p:["#3C3B6E", "#B22234", "#FFFFFF", "#B22234"] }],
+      ["Germany Flag", "Vibes & Flags", { t:"flagH", p:["#18181B", "#DD0000", "#FFCE00"] }],
+      ["France Flag", "Vibes & Flags", { t:"flagV", p:["#0055A4", "#FFFFFF", "#EF4135"] }],
+      ["Italy Flag", "Vibes & Flags", { t:"flagV", p:["#009246", "#FFFFFF", "#CE2B37"] }],
+      ["Neon Tokyo", "Vibes & Flags", { t:"gradD", p:["#0F172A", "#4C1D95", "#EC4899", "#06B6D4"] }],
+      ["Cherry Blossom", "Vibes & Flags", { t:"gradH", p:["#FBCFE8", "#F472B6", "#FCE7F3"] }],
+      ["Matcha Latte", "Vibes & Flags", { t:"gradV", p:["#65A30D", "#84CC16", "#D9F99D", "#FEF3C7", "#FDE68A"] }],
+      ["Midnight Rain", "Vibes & Flags", { t:"gradV", p:["#0F172A", "#1E3A8A", "#0284C7", "#38BDF8", "#0F172A"] }],
+      ["Golden Hour", "Vibes & Flags", { t:"gradH", p:["#F59E0B", "#F97316", "#FDE047"] }],
+      ["Autumn Forest", "Vibes & Flags", { t:"gradH", p:["#991B1B", "#EA580C", "#D97706", "#65A30D"] }],
+      ["Winter Frost", "Vibes & Flags", { t:"gradH", p:["#E0F2FE", "#7DD3FC", "#38BDF8", "#E0F2FE"] }],
+      ["Desert Mirage", "Vibes & Flags", { t:"gradV", p:["#38BDF8", "#FDE68A", "#F59E0B", "#D97706", "#92400E"] }],
+      ["Lavender Haze", "Vibes & Flags", { t:"gradH", p:["#C4B5FD", "#A78BFA", "#E879F9"] }],
+      ["Emerald Forest", "Vibes & Flags", { t:"gradV", p:["#064E3B", "#059669", "#10B981", "#34D399", "#065F46"] }],
+      ["Blood Moon", "Vibes & Flags", { t:"radial", p:["#EF4444", "#991B1B", "#18181B"] }],
+      ["Solar Eclipse", "Vibes & Flags", { t:"radial", p:["#09090B", "#FACC15", "#1E1B4B"] }],
+      ["Galaxy Nebula", "Vibes & Flags", { t:"gradD", p:["#1E1B4B", "#6D28D9", "#EC4899", "#06B6D4"] }],
+      ["Coral Reef", "Vibes & Flags", { t:"gradH", p:["#FB7185", "#F97316", "#2DD4BF", "#06B6D4"] }],
+      ["Tropical Mango", "Vibes & Flags", { t:"gradH", p:["#FACC15", "#FB923C", "#F43F5E"] }],
+      ["Strawberry Milk", "Vibes & Flags", { t:"gradV", p:["#F472B6", "#F9A8D4", "#FCE7F3", "#FFFFFF", "#FBCFE8"] }],
+      ["Coffee & Cream", "Vibes & Flags", { t:"gradH", p:["#451A03", "#78350F", "#D97706", "#FEF3C7"] }],
+      ["Monochrome Clean", "Vibes & Flags", { t:"zones", a:"#F8FAFC", m:"#94A3B8", n:"#CBD5E1", ac:"#FFFFFF" }],
+      // PRODUCTIVITY (22)
+      ["VS Code Dev", "Productivity", { t:"zones", a:"#1E293B", m:"#007ACC", n:"#38BDF8", ac:"#22C55E" }],
+      ["Vim HJKL", "Productivity", { t:"util", base:"#14532D", hi:"#4ADE80", mode:"vim" }],
+      ["Blender 3D", "Productivity", { t:"zones", a:"#1E293B", m:"#EA580C", n:"#38BDF8", ac:"#F97316", extra:{g:"#FACC15",r:"#EF4444",s:"#22C55E"} }],
+      ["Photoshop CC", "Productivity", { t:"zones", a:"#0F172A", m:"#0284C7", n:"#38BDF8", ac:"#60A5FA" }],
+      ["Premiere Pro", "Productivity", { t:"zones", a:"#1E1B4B", m:"#7E22CE", n:"#C084FC", ac:"#E879F9" }],
+      ["FL Studio Keys", "Productivity", { t:"zones", a:"#18181B", m:"#F97316", n:"#22C55E", ac:"#FACC15" }],
+      ["Finger Zones", "Productivity", { t:"util", base:"#0F172A", mode:"fingers" }],
+      ["Typing Home Row", "Productivity", { t:"util", base:"#1E293B", hi:"#06B6D4", mode:"home" }],
+      ["Fn + WASD Arrows", "Productivity", { t:"util", base:"#1E293B", hi:"#FACC15", mode:"fnarrows" }],
+      ["Modifier Spotlight", "Productivity", { t:"zones", a:"#0F172A", m:"#06B6D4", n:"#0F172A", ac:"#8B5CF6" }],
+      ["Git & Terminal", "Productivity", { t:"zones", a:"#09090B", m:"#F97316", n:"#22C55E", ac:"#FACC15" }],
+      ["Linux Hacker", "Productivity", { t:"zones", a:"#00FF41", m:"#003B00", n:"#008F11", ac:"#00FF41" }],
+      ["Retro Amber CRT", "Productivity", { t:"zones", a:"#FFB000", m:"#996500", n:"#CC8800", ac:"#FFD000" }],
+      ["Retro Phosphor", "Productivity", { t:"zones", a:"#33FF33", m:"#0F660F", n:"#1FB31F", ac:"#66FF66" }],
+      ["Night Vision Red", "Productivity", { t:"zones", a:"#990000", m:"#550000", n:"#770000", ac:"#CC0000" }],
+      ["Warm Desk Lamp", "Productivity", { t:"zones", a:"#FFE4B5", m:"#F5CBA7", n:"#FAD7A0", ac:"#FFCC80" }],
+      ["Streamer Hotkeys", "Productivity", { t:"zones", a:"#1E1B4B", m:"#7C3AED", n:"#EF4444", ac:"#10B981" }],
+      ["Copy/Paste/Undo", "Productivity", { t:"zones", a:"#1E293B", m:"#334155", n:"#334155", ac:"#38BDF8", extra:{lctrl:"#FACC15",z:"#EF4444",x:"#F97316",c:"#22C55E",v:"#06B6D4"} }],
+      ["Minimalist White", "Productivity", { t:"zones", a:"#FFFFFF", m:"#FFFFFF", n:"#FFFFFF", ac:"#FFFFFF" }],
+      ["Stealth Low-Glow", "Productivity", { t:"zones", a:"#1E293B", m:"#141B29", n:"#1E293B", ac:"#334155" }],
+      ["Focus Green", "Productivity", { t:"zones", a:"#065F46", m:"#064E3B", n:"#047857", ac:"#10B981" }],
+      ["Total Blackout", "Productivity", { t:"zones", a:"#000000", m:"#000000", n:"#000000", ac:"#000000" }]
+    ];
+
+    const PRESETS = PRESET_DEFS.map((d, i) => ({
+      id: `p_${i}`,
+      name: d[0],
+      cat: d[1],
+      colors: buildPresetColors(d[2])
+    }));
+
+    // ==========================================================================
+    // 6. 28 LIVE REAL-TIME PER-KEY ANIMATIONS (NON-OVERLAPPING ACK-GATED LOOP)
+    // ==========================================================================
+    const FX_LIST = [
+      { id:"rwave_h", name:"Rainbow Wave (Horizontal)", cat:"Ambient", desc:"Smooth horizontal rainbow flow across all 61 keys." },
+      { id:"rwave_v", name:"Rainbow Wave (Vertical)", cat:"Ambient", desc:"Top-to-bottom cascading rainbow spectrum." },
+      { id:"rdiag", name:"Rainbow Diagonal", cat:"Ambient", desc:"45-degree diagonal rainbow prism sweep." },
+      { id:"rvortex", name:"Rainbow Vortex", cat:"Geometric", desc:"Pinwheel rainbow spin around the center." },
+      { id:"rradial", name:"Radial Pulse", cat:"Geometric", desc:"Expanding concentric rainbow rings from center." },
+      { id:"vapor", name:"Vaporwave Flow", cat:"Ambient", desc:"Dreamy pink, violet, and cyan sine wave." },
+      { id:"outrun", name:"Outrun Sunset", cat:"Geometric", desc:"Retro-futuristic neon horizon & pulsing grid." },
+      { id:"matrix", name:"Matrix Digital Rain", cat:"Simulation", desc:"Falling emerald code columns with bright heads." },
+      { id:"fire", name:"Realistic Fire", cat:"Simulation", desc:"Flickering campfire flames rising from bottom row." },
+      { id:"aurora", name:"Aurora Borealis", cat:"Ambient", desc:"Northern lights ribbons in emerald, teal, and violet." },
+      { id:"plasma", name:"Demoscene Plasma", cat:"Geometric", desc:"Retro 90s multi-sine color interference plasma." },
+      { id:"meteor", name:"Meteor Shower", cat:"Simulation", desc:"Fast diagonal shooting stars with fading trails." },
+      { id:"sonar", name:"Sonar Radar", cat:"Geometric", desc:"Rotating radar beam with phosphor decay trail." },
+      { id:"snake", name:"Neon Snake", cat:"Simulation", desc:"Glowing snake slithering across the 61 keys." },
+      { id:"breathe", name:"Breathing Dual-Tone", cat:"Ambient", desc:"Smooth fade between Primary & Secondary colors." },
+      { id:"starlight", name:"Starlight Twinkle", cat:"Ambient", desc:"Sparkling stars twinkling over a midnight sky." },
+      { id:"police", name:"Police Strobe", cat:"Geometric", desc:"Alternating red and blue emergency lightbar." },
+      { id:"heartbeat", name:"Heartbeat Pulse", cat:"Geometric", desc:"Double-beat crimson pulse radiating from center." },
+      { id:"ocean", name:"Ocean Waves", cat:"Ambient", desc:"Rolling deep blue and foam-cyan sea swells." },
+      { id:"lavalamp", name:"Lava Lamp", cat:"Simulation", desc:"Warm blobby metaballs drifting smoothly." },
+      { id:"candle", name:"Candlelight Flicker", cat:"Simulation", desc:"Cozy warm amber candle flicker." },
+      { id:"glitch", name:"Cyber Glitch", cat:"Simulation", desc:"Random neon cyan/magenta digital glitch bursts." },
+      { id:"disco", name:"Disco Tile", cat:"Ambient", desc:"Rhythmic randomized vibrant party tiles." },
+      { id:"dna", name:"DNA Double Helix", cat:"Geometric", desc:"Intertwining dual sine strands in Primary & Secondary." },
+      { id:"ripple", name:"Typing Reactive Ripple", cat:"Reactive", desc:"Press keys to spawn expanding rainbow ripples!" },
+      { id:"crosshair", name:"Typing Crosshair", cat:"Reactive", desc:"Press keys to flash their entire row & column!" },
+      { id:"heattrail", name:"Typing Heat Trail", cat:"Reactive", desc:"Typed keys ignite white-hot and cool to purple." },
+      { id:"audio_eq", name:"Audio Reactive EQ Visualizer", cat:"Audio", desc:"Live microphone spectrum bars with peak caps." }
+    ];
+
+    function computeFxFrame(fxId, t, colA, colB) {
+      const frame = {};
+      if (fxId === "snake" && Math.floor(t * 2) !== Math.floor((t - 0.15) * 2)) {
+        const head = state.snake[0];
+        let next = (head + state.snakeDir + KEYS.length) % KEYS.length;
+        if (Math.random() < 0.12) state.snakeDir = -state.snakeDir;
+        state.snake.unshift(next);
+        if (state.snake.length > 9) state.snake.pop();
+      }
+      let eqBins = null;
+      if (fxId === "audio_eq" && state.analyser && state.audioData) {
+        state.analyser.getByteFrequencyData(state.audioData);
+        eqBins = state.audioData;
+      }
+
+      KEYS.forEach((k, idx) => {
+        let rgb = [0, 0, 0];
+        const nx = k.x / 15, ny = k.y / 5;
+
+        if (fxId === "rwave_h") rgb = hslToRgb(nx * 360 - t * 65, 95, 50);
+        else if (fxId === "rwave_v") rgb = hslToRgb(ny * 300 - t * 65, 95, 50);
+        else if (fxId === "rdiag") rgb = hslToRgb((nx + ny) * 220 - t * 65, 95, 50);
+        else if (fxId === "rvortex") rgb = hslToRgb(Math.atan2(k.y - 2.5, k.x - 7.5) * (180 / Math.PI) - t * 90, 95, 50);
+        else if (fxId === "rradial") rgb = hslToRgb(Math.hypot((k.x - 7.5) / 4, (k.y - 2.5) / 2) * 180 - t * 90, 95, 50);
+        else if (fxId === "vapor") rgb = lerpRgb([255, 0, 140], [0, 235, 255], (Math.sin(k.x * 0.45 - t * 1.8) + 1) / 2);
+        else if (fxId === "outrun") {
+          const p = (Math.sin(t * 2.5 - k.r * 0.9) + 1) / 2;
+          rgb = k.r < 2 ? lerpRgb([255, 40, 120], [255, 190, 0], p) : lerpRgb([20, 10, 60], [0, 240, 255], p * 0.8);
+        } else if (fxId === "matrix") {
+          const drop = (t * 2.4 + ((k.col * 7.13) % 5)) % 7;
+          const d = drop - k.r;
+          if (d >= 0 && d < 0.7) rgb = [200, 255, 220];
+          else if (d >= 0.7 && d < 3.2) { const f = 1 - (d - 0.7) / 2.5; rgb = [0, 255 * f, 60 * f]; }
+          else rgb = [0, 14, 4];
+        } else if (fxId === "fire") {
+          const n = (Math.sin(k.x * 1.3 + t * 4.5) * Math.cos(k.y * 1.7 - t * 3.8) + 1) / 2;
+          rgb = samplePalette(["#120000", "#990000", "#FF4500", "#FFAA00", "#FFFFAA"], clamp((1 - ny) * 0.85 + n * 0.55, 0, 1));
+        } else if (fxId === "aurora") {
+          const w = (Math.sin(k.x * 0.35 + t * 1.1) + Math.sin(k.y * 0.7 - t * 0.9) + 2) / 4;
+          rgb = samplePalette(["#052E16", "#10B981", "#06B6D4", "#8B5CF6"], w);
+        } else if (fxId === "plasma") {
+          const v = Math.sin(k.x * 0.5 + t) + Math.sin(k.y * 0.9 + t * 1.3) + Math.sin((k.x + k.y) * 0.4 + t);
+          rgb = hslToRgb((v + 3) * 60, 95, 50);
+        } else if (fxId === "meteor") {
+          const m = ((k.x * 0.6 + k.y * 0.9 - t * 3.5) % 8 + 8) % 8;
+          const b = m < 1.8 ? (1 - m / 1.8) : 0;
+          rgb = [colA[0] * b, colA[1] * b, colA[2] * b];
+        } else if (fxId === "sonar") {
+          const ang = (Math.atan2(k.y - 2.5, k.x - 7.5) + Math.PI) / (2 * Math.PI);
+          const diff = (((t * 0.45) % 1 - ang) % 1 + 1) % 1;
+          const b = diff < 0.35 ? (1 - diff / 0.35) : 0.03;
+          rgb = [0, 255 * b, 120 * b];
+        } else if (fxId === "snake") {
+          const pos = state.snake.indexOf(idx);
+          if (pos === 0) rgb = [255, 255, 255];
+          else if (pos > 0) { const f = 1 - pos / state.snake.length; rgb = [colA[0] * f, colA[1] * f, colA[2] * f]; }
+          else rgb = [8, 12, 22];
+        } else if (fxId === "breathe") {
+          const f = (Math.sin(t * 1.5) + 1) / 2;
+          const c = k.g === "mod" ? colB : colA;
+          rgb = [c[0] * f, c[1] * f, c[2] * f];
+        } else if (fxId === "starlight") {
+          const s = (Math.sin(k.slot * 17.3 + t * 2.2) + 1) / 2;
+          rgb = lerpRgb([10, 15, 35], colA, s > 0.85 ? 1 : 0.06);
+        } else if (fxId === "police") {
+          const phase = Math.sin(t * 5) > 0;
+          rgb = ((k.x < 7.5) === phase) ? [255, 0, 20] : [0, 80, 255];
+        } else if (fxId === "heartbeat") {
+          const cyc = (t * 1.6) % 3;
+          const beat = Math.exp(-Math.pow((cyc - 0.4) * 5, 2)) + 0.7 * Math.exp(-Math.pow((cyc - 0.9) * 5, 2));
+          const b = clamp(beat * (1.2 - Math.hypot((k.x - 7.5) / 6, (k.y - 2.5) / 2.5) * 0.6), 0.05, 1);
+          rgb = [255 * b, 15 * b, 40 * b];
+        } else if (fxId === "ocean") {
+          const w = (Math.sin(k.x * 0.5 + t * 1.5) + Math.cos(k.y * 0.8 - t * 1.2) + 2) / 4;
+          rgb = samplePalette(["#031033", "#0284C7", "#06B6D4", "#A5F3FC"], w);
+        } else if (fxId === "lavalamp") {
+          const b1 = Math.hypot(k.x - (7.5 + Math.sin(t * 0.7) * 5), k.y - (2.5 + Math.cos(t * 0.9) * 1.5));
+          const b2 = Math.hypot(k.x - (7.5 + Math.cos(t * 0.6) * 5), k.y - (2.5 + Math.sin(t * 0.8) * 1.5));
+          rgb = lerpRgb(colB, colA, clamp(1.4 / (b1 + 0.6) + 1.4 / (b2 + 0.6) - 0.5, 0, 1));
+        } else if (fxId === "candle") {
+          const fl = 0.65 + 0.35 * Math.sin(t * 9 + k.slot * 2.1) * Math.cos(t * 5.3 + k.r);
+          rgb = [255 * fl, 140 * fl, 25 * fl];
+        } else if (fxId === "glitch") {
+          const rnd = Math.sin(k.slot * 31.7 + Math.floor(t * 6) * 19.3);
+          rgb = rnd > 0.88 ? colA : (rnd < -0.88 ? colB : [12, 16, 28]);
+        } else if (fxId === "disco") {
+          rgb = hslToRgb((k.slot * 47 + Math.floor(t * 2.5) * 83) % 360, 95, 50);
+        } else if (fxId === "dna") {
+          const d1 = clamp(1 - Math.abs(k.y - (2.5 + Math.sin(k.x * 0.55 - t * 2) * 1.8)) * 0.9, 0, 1);
+          const d2 = clamp(1 - Math.abs(k.y - (2.5 + Math.sin(k.x * 0.55 - t * 2 + Math.PI) * 1.8)) * 0.9, 0, 1);
+          rgb = [colA[0] * d1 + colB[0] * d2, colA[1] * d1 + colB[1] * d2, colA[2] * d1 + colB[2] * d2];
+        } else if (fxId === "ripple") {
+          let best = 0, hue = 190;
+          state.ripples.forEach(rp => {
+            const ring = Math.max(0, 1 - Math.abs(Math.hypot(k.x - rp.x, k.y - rp.y) - (t - rp.t) * 4.5) * 0.85);
+            if (ring > best) { best = ring; hue = rp.hue; }
+          });
+          rgb = best > 0.05 ? hslToRgb(hue, 95, best * 55) : [10, 14, 24];
+        } else if (fxId === "crosshair") {
+          let best = 0;
+          state.crosshairs.forEach(ch => {
+            const age = t - ch.t;
+            if (age < 1.2 && (k.r === ch.r || Math.abs(k.x - ch.x) < 0.7)) best = Math.max(best, 1 - age / 1.2);
+          });
+          rgb = best > 0.05 ? [colA[0] * best, colA[1] * best, colA[2] * best] : [10, 14, 24];
+        } else if (fxId === "heattrail") {
+          const h = clamp((state.heat[k.id] || 0) - 0.05, 0, 1);
+          state.heat[k.id] = h;
+          rgb = samplePalette(["#0A0D18", "#581C87", "#DC2626", "#F97316", "#FFFFFF"], h);
+        } else if (fxId === "audio_eq") {
+          const level = eqBins ? (eqBins[Math.min(31, Math.floor(nx * 24))] / 255) * 5.2 : 0.2;
+          const rowFromBottom = 4 - k.r;
+          if (rowFromBottom < Math.floor(level)) rgb = samplePalette(["#10B981", "#FACC15", "#EF4444"], rowFromBottom / 4);
+          else if (rowFromBottom === Math.floor(level) && level > 0.4) rgb = [255, 255, 255];
+          else rgb = [8, 12, 22];
+        }
+        frame[k.id] = rgb;
+      });
+
+      state.ripples = state.ripples.filter(rp => (t - rp.t) < 4);
+      state.crosshairs = state.crosshairs.filter(ch => (t - ch.t) < 1.3);
+      return frame;
+    }
+
+    async function startAnimation(fxId) {
+      await stopAnimation();
+      if (fxId === "audio_eq") {
+        try {
+          state.audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = state.audioCtx.createMediaStreamSource(state.audioStream);
+          state.analyser = state.audioCtx.createAnalyser();
+          state.analyser.fftSize = 64;
+          src.connect(state.analyser);
+          state.audioData = new Uint8Array(state.analyser.frequencyBinCount);
+        } catch {
+          toast("Mic permission denied for Audio EQ Visualizer.", "err");
+          return;
+        }
+      }
+
+      const fxObj = FX_LIST.find(f => f.id === fxId);
+      state.activeFxId = fxId;
+      state.fxRunning = true;
+      state.fxTick = 0;
+      const myEpoch = ++state.syncEpoch;
+
+      document.getElementById("btnStopFx").disabled = false;
+      document.getElementById("activeLabel").textContent = `FX: ${fxObj ? fxObj.name : fxId}`;
+      document.querySelectorAll(".fx-card").forEach(c => c.classList.toggle("running", c.dataset.fx === fxId));
+
+      await enterUserLightMode(false);
+
+      // Non-overlapping async frame loop: awaits completion of each ACK-gated diff batch
+      while (state.fxRunning && state.activeFxId === fxId && state.syncEpoch === myEpoch) {
+        const spd = parseInt(document.getElementById("fxSpd").value, 10) || 5;
+        const diffThr = parseInt(document.getElementById("fxDiff").value, 10) || 14;
+        const maxKeys = parseInt(document.getElementById("fxMaxKeys").value, 10) || 20;
+        const colA = hexToRgb(document.getElementById("fxColorA").value);
+        const colB = hexToRgb(document.getElementById("fxColorB").value);
+
+        state.fxTick += 0.055 * spd;
+        const frame = computeFxFrame(fxId, state.fxTick, colA, colB);
+
+        const changed = [];
+        KEYS.forEach(k => {
+          const [r, g, b] = frame[k.id];
+          const hex = rgbToHex(r, g, b);
+          state.colors[k.id] = hex;
+          const eff = applyBrightnessHex(hex);
+          const prevHex = state.confirmedHwColors[k.slot] || "#000000";
+          const [er, eg, eb] = hexToRgb(eff);
+          const [pr, pg, pb] = hexToRgb(prevHex);
+          const delta = Math.abs(er - pr) + Math.abs(eg - pg) + Math.abs(eb - pb);
+          if (delta >= diffThr) changed.push({ k, hex, delta });
+        });
+        updateKeyboardVisuals();
+
+        if (state.device && !state.dryRun && changed.length > 0) {
+          // Prioritize largest visual changes up to maxKeys/frame
+          changed.sort((a, b) => b.delta - a.delta);
+          const batch = changed.slice(0, maxKeys);
+          await enqueueSingleWriter(async () => {
+            for (const item of batch) {
+              if (!state.fxRunning || state.syncEpoch !== myEpoch) return;
+              await sendKeyWithAckAndRetry(item.k.slot, item.hex);
+            }
+            updateTelemetryUI();
+          });
+        }
+        await sleep(30);
+      }
+    }
+
+    async function stopAnimation() {
+      state.fxRunning = false;
+      state.activeFxId = null;
+      state.syncEpoch++;
+      if (state.audioStream) {
+        state.audioStream.getTracks().forEach(t => t.stop());
+        state.audioStream = null;
+      }
+      if (state.audioCtx) {
+        state.audioCtx.close().catch(() => {});
+        state.audioCtx = null;
+      }
+      document.getElementById("btnStopFx").disabled = true;
+      document.querySelectorAll(".fx-card").forEach(c => c.classList.remove("running"));
+      // Wait for any in-flight packet to settle cleanly
+      await state.writerTail;
+    }
+
+    // ==========================================================================
+    // 7. KEYBOARD RENDERING, PAINTING & PRESET APPLICATION
+    // ==========================================================================
+    function pushUndo() {
+      state.undoStack.push({ ...state.colors });
+      if (state.undoStack.length > 30) state.undoStack.shift();
+      state.redoStack = [];
+    }
+
+    function renderKeyboard() {
+      const plate = document.getElementById("kbdPlate");
+      plate.innerHTML = "";
+      for (let r = 0; r < 5; r++) {
+        const row = document.createElement("div");
+        row.className = "kbd-row";
+        KEYS.filter(k => k.r === r).forEach(k => {
+          const cap = document.createElement("div");
+          cap.className = "keycap";
+          cap.dataset.id = k.id;
+          cap.style.flex = `${k.w} 1 0%`;
+          cap.innerHTML = `<span class="key-pending-dot"></span><span class="key-label">${k.label}</span>${k.sub ? `<span class="key-sub">${k.sub}</span>` : ""}`;
+
+          cap.addEventListener("pointerdown", async (e) => {
+            if (e.button === 2) return;
+            e.preventDefault();
+            if (state.fxRunning) await stopAnimation();
+            pushUndo();
+            state.isPainting = true;
+            handleKeyPaint(k);
+          });
+          cap.addEventListener("pointerenter", () => {
+            document.getElementById("hoverPill").textContent = `${k.label} · Slot #${k.slot} · Off 0x${hexByte(k.slot * 3)}`;
+            if (state.isPainting) handleKeyPaint(k);
+          });
+          cap.addEventListener("contextmenu", async (e) => {
+            e.preventDefault();
+            if (state.fxRunning) await stopAnimation();
+            pushUndo();
+            paintSingleKey(k, "#000000");
+          });
+          row.appendChild(cap);
+        });
+        plate.appendChild(row);
+      }
+      updateKeyboardVisuals();
+    }
+
+    function updateKeyboardVisuals() {
+      KEYS.forEach(k => {
+        const cap = document.querySelector(`.keycap[data-id="${k.id}"]`);
+        if (!cap) return;
+        const hex = state.colors[k.id] || "#000000";
+        if (hex === "#000000") {
+          cap.style.setProperty("--key-color", "#64748b");
+          cap.style.setProperty("--key-glow", "rgba(0,0,0,0)");
+        } else {
+          const [r, g, b] = hexToRgb(hex);
+          cap.style.setProperty("--key-color", hex);
+          cap.style.setProperty("--key-glow", `rgba(${r},${g},${b},0.55)`);
+        }
+      });
+    }
+
+    function paintSingleKey(k, hex) {
+      hex = hex.toUpperCase();
+      state.colors[k.id] = hex;
+      updateKeyboardVisuals();
+      document.getElementById("activeLabel").textContent = "Custom Paint";
+      enqueueBrushKey(k.slot, hex);
+    }
+
+    function handleKeyPaint(k) {
+      if (state.tool === "eyedropper") {
+        setBrushColor(state.colors[k.id] || "#000000");
+        setTool("brush");
+        return;
+      }
+      paintSingleKey(k, state.tool === "eraser" ? "#000000" : state.activeColor);
+    }
+
+    function setBrushColor(hex) {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+      hex = hex.toUpperCase();
+      state.activeColor = hex;
+      document.getElementById("colorPicker").value = hex;
+      document.getElementById("hexInput").value = hex;
+    }
+
+    function setTool(t) {
+      state.tool = t;
+      document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("btn-active", b.dataset.tool === t));
+    }
+
+    async function applyPreset(p) {
+      await stopAnimation();
+      pushUndo();
+      state.activePresetId = p.id;
+      state.colors = { ...p.colors };
+      document.getElementById("activeLabel").textContent = p.name;
+      updateKeyboardVisuals();
+      document.querySelectorAll(".preset-card").forEach(c => c.classList.toggle("active-preset", c.dataset.pid === p.id));
+
+      const forceAll = document.getElementById("chkForceAll61").checked;
+      const hwEmpty = Object.keys(state.confirmedHwColors).length === 0;
+      const toSend = (forceAll || hwEmpty)
+        ? KEYS
+        : KEYS.filter(k => state.confirmedHwColors[k.slot] !== applyBrightnessHex(state.colors[k.id] || "#000000"));
+
+      await syncKeysBatch(toSend, `Preset: ${p.name}`);
+    }
+
+    // ==========================================================================
+    // 8. PRESETS GALLERY, FAVORITES & PROFILES
+    // ==========================================================================
+    function loadFavorites() {
+      try { state.favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_FAVS) || "[]")); }
+      catch { state.favorites = new Set(); }
+    }
+    function saveFavorites() {
+      localStorage.setItem(STORAGE_FAVS, JSON.stringify([...state.favorites]));
+    }
+
+    function renderMiniKbdHTML(colorMap) {
+      let html = `<div class="mini-kbd">`;
+      for (let r = 0; r < 5; r++) {
+        html += `<div class="mini-row">`;
+        KEYS.filter(k => k.r === r).forEach(k => {
+          html += `<div class="mini-key" style="flex:${k.w}; background:${colorMap[k.id] || "#111"}"></div>`;
+        });
+        html += `</div>`;
+      }
+      return html + `</div>`;
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById("presetGrid");
+      const q = document.getElementById("presetSearch").value.trim().toLowerCase();
+      const filtered = PRESETS.filter(p => {
+        if (state.activeCat === "Favorites" && !state.favorites.has(p.id)) return false;
+        if (state.activeCat !== "All" && state.activeCat !== "Favorites" && p.cat !== state.activeCat) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.cat.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="muted" style="grid-column:1/-1; text-align:center; padding:24px;">No presets match your filter.</div>`;
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      filtered.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "preset-card" + (state.activePresetId === p.id ? " active-preset" : "");
+        card.dataset.pid = p.id;
+        const isFav = state.favorites.has(p.id);
+        card.innerHTML = `
+          ${renderMiniKbdHTML(p.colors)}
+          <div class="preset-meta">
+            <div style="min-width:0;">
+              <div class="preset-name" title="${p.name}">${p.name}</div>
+              <div class="preset-cat">${p.cat}</div>
+            </div>
+            <button class="heart-btn ${isFav ? "fav" : ""}" title="Favorite">${isFav ? "♥" : "♡"}</button>
+          </div>
+        `;
+        card.querySelector(".heart-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.favorites.has(p.id)) state.favorites.delete(p.id);
+          else state.favorites.add(p.id);
+          saveFavorites();
+          renderPresets();
+        });
+        card.addEventListener("click", () => applyPreset(p));
+        frag.appendChild(card);
+      });
+      grid.appendChild(frag);
+    }
+
+    function renderFxGrid() {
+      const grid = document.getElementById("fxGrid");
+      grid.innerHTML = "";
+      FX_LIST.forEach(fx => {
+        const card = document.createElement("div");
+        card.className = "fx-card";
+        card.dataset.fx = fx.id;
+        card.innerHTML = `
+          <div class="fx-head">
+            <span class="fx-name">${fx.name}</span>
+            <span class="fx-badge cat-${fx.cat}">${fx.cat}</span>
+          </div>
+          <div class="fx-desc">${fx.desc}</div>
+        `;
+        card.addEventListener("click", () => startAnimation(fx.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function getProfiles() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_PROFILES) || "[]"); }
+      catch { return []; }
+    }
+    function renderProfiles() {
+      const list = document.getElementById("profileList");
+      const arr = getProfiles();
+      document.getElementById("profileCount").textContent = `${arr.length} saved`;
+      if (!arr.length) {
+        list.innerHTML = `<div class="muted" style="text-align:center; padding:16px;">No saved profiles yet.</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      arr.forEach((p, idx) => {
+        const item = document.createElement("div");
+        item.className = "profile-item";
+        item.innerHTML = `
+          <input type="text" value="${p.name}" data-r="${idx}" style="background:transparent; border:1px solid transparent; font-weight:700; width:160px;" />
+          <div style="display:flex; gap:5px;">
+            <button data-l="${idx}" style="padding:3px 9px; font-size:11px;">Load</button>
+            <button data-d="${idx}" class="btn-danger" style="padding:3px 8px; font-size:11px;">&times;</button>
+          </div>
+        `;
+        item.querySelector(`[data-r="${idx}"]`).addEventListener("change", (e) => {
+          const next = getProfiles();
+          next[idx].name = e.target.value.trim() || next[idx].name;
+          localStorage.setItem(STORAGE_PROFILES, JSON.stringify(next));
+          toast("Renamed profile", "info");
+        });
+        item.querySelector(`[data-l="${idx}"]`).addEventListener("click", async () => {
+          await stopAnimation();
+          pushUndo();
+          state.colors = { ...p.colors };
+          document.getElementById("activeLabel").textContent = `Profile: ${p.name}`;
+          updateKeyboardVisuals();
+          await syncKeysBatch(KEYS, `Profile: ${p.name}`);
+        });
+        item.querySelector(`[data-d="${idx}"]`).addEventListener("click", () => {
+          const next = getProfiles();
+          next.splice(idx, 1);
+          localStorage.setItem(STORAGE_PROFILES, JSON.stringify(next));
+          renderProfiles();
+        });
+        list.appendChild(item);
+      });
+    }
+
+    // ==========================================================================
+    // 9. BOOT & EVENT WIRING
+    // ==========================================================================
+    function init() {
+      loadFavorites();
+      document.getElementById("presetCountBadge").textContent = PRESETS.length;
+
+      const cats = ["All", "Gaming", "Anime & Pop", "Keycap Classics", "Gradients & Patterns", "Vibes & Flags", "Productivity", "Favorites"];
+      const catWrap = document.getElementById("catPills");
+      cats.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "cat-pill" + (c === "All" ? " active" : "");
+        b.textContent = c === "Favorites" ? "♥ Favorites" : c;
+        b.addEventListener("click", () => {
+          state.activeCat = c;
+          catWrap.querySelectorAll(".cat-pill").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          renderPresets();
+        });
+        catWrap.appendChild(b);
+      });
+
+      const swBar = document.getElementById("swatchesBar");
+      SWATCHES.forEach(hex => {
+        const d = document.createElement("div");
+        d.className = "swatch";
+        d.style.background = hex;
+        d.title = hex;
+        d.addEventListener("click", () => { setBrushColor(hex); if (state.tool === "eraser") setTool("brush"); });
+        swBar.appendChild(d);
+      });
+
+      state.colors = { ...PRESETS[17].colors }; // Cyberpunk 2077
+      renderKeyboard();
+      renderPresets();
+      renderFxGrid();
+      renderProfiles();
+
+      if (!("hid" in navigator) || window.self !== window.top) {
+        const b = document.getElementById("envBanner");
+        document.getElementById("envBannerMsg").innerHTML =
+          `<strong>WebHID Localhost Note:</strong> Embedded previews block WebHID. Click <strong>Download Studio (.html)</strong>, run <code>python -m http.server 8000</code>, and open <code>http://localhost:8000/mk1300v2-ultimate-rgb-studio-v2.1.html</code> in Chrome/Edge.`;
+        b.classList.add("visible");
+      }
+
+      logLine("MK1300 V2 Ultimate RGB Studio v2.1 (ACK-Synced) ready. Single-writer AA 14 ACK queue enabled.", "info");
+
+      window.addEventListener("pointerup", () => { state.isPainting = false; });
+
+      window.addEventListener("keydown", (e) => {
+        const k = KEYS.find(x => x.code === e.code);
+        if (!k || !state.fxRunning) return;
+        if (state.activeFxId === "ripple") state.ripples.push({ x: k.x, y: k.y, t: state.fxTick, hue: (state.fxTick * 60) % 360 });
+        if (state.activeFxId === "crosshair") state.crosshairs.push({ r: k.r, x: k.x, t: state.fxTick });
+        if (state.activeFxId === "heattrail") state.heat[k.id] = 1.0;
+      });
+
+      // Header Actions
+      document.getElementById("btnConnectFF00").addEventListener("click", connectFF00);
+      document.getElementById("btnScan36AE").addEventListener("click", scanAll36AE);
+      document.getElementById("btnReEnterUL").addEventListener("click", async () => {
+        await stopAnimation();
+        await enterUserLightMode(true);
+        toast("Re-Entered User Light (Mode 20)!", "ok");
+      });
+      document.getElementById("btnReadKB").addEventListener("click", readFromKBToUI);
+      document.getElementById("btnVerifyRepair").addEventListener("click", verifyAndRepairKB);
+      document.getElementById("btnForceResync").addEventListener("click", async () => {
+        await stopAnimation();
+        await syncKeysBatch(KEYS, "Force Full Resync (All 61)");
+      });
+      document.getElementById("btnDismissEnv").addEventListener("click", () => document.getElementById("envBanner").classList.remove("visible"));
+      document.getElementById("btnDownload").addEventListener("click", () => {
+        const blob = new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "mk1300v2-ultimate-rgb-studio-v2.1.html"; a.click();
+        URL.revokeObjectURL(url);
+        toast("Downloaded mk1300v2-ultimate-rgb-studio-v2.1.html", "ok");
+      });
+
+      // Sync Strip
+      document.getElementById("pktGapSlider").addEventListener("input", e => {
+        document.getElementById("pktGapVal").textContent = `${e.target.value} ms`;
+      });
+      document.getElementById("chkDryRun").addEventListener("change", e => { state.dryRun = e.target.checked; });
+
+      // Paint Toolbar
+      document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
+      document.getElementById("colorPicker").addEventListener("input", e => setBrushColor(e.target.value));
+      document.getElementById("hexInput").addEventListener("change", e => {
+        let v = e.target.value.trim(); if (!v.startsWith("#")) v = "#" + v; setBrushColor(v);
+      });
+      document.getElementById("briSlider").addEventListener("input", e => {
+        state.brightness = parseInt(e.target.value, 10);
+        document.getElementById("briVal").textContent = `${state.brightness}%`;
+      });
+      document.getElementById("btnFillAll").addEventListener("click", async () => {
+        await stopAnimation(); pushUndo();
+        KEYS.forEach(k => { state.colors[k.id] = state.activeColor; });
+        updateKeyboardVisuals();
+        await syncKeysBatch(KEYS, "Fill All");
+      });
+      document.getElementById("btnClearAll").addEventListener("click", async () => {
+        await stopAnimation(); pushUndo();
+        KEYS.forEach(k => { state.colors[k.id] = "#000000"; });
+        updateKeyboardVisuals();
+        await syncKeysBatch(KEYS, "All Off");
+      });
+      document.getElementById("btnUndo").addEventListener("click", async () => {
+        if (!state.undoStack.length) return;
+        await stopAnimation();
+        state.redoStack.push({ ...state.colors });
+        state.colors = state.undoStack.pop();
+        updateKeyboardVisuals();
+        await syncKeysBatch(KEYS, "Undo");
+      });
+      document.getElementById("btnRedo").addEventListener("click", async () => {
+        if (!state.redoStack.length) return;
+        await stopAnimation();
+        state.undoStack.push({ ...state.colors });
+        state.colors = state.redoStack.pop();
+        updateKeyboardVisuals();
+        await syncKeysBatch(KEYS, "Redo");
+      });
+      document.getElementById("btnShiftL").addEventListener("click", async () => {
+        await stopAnimation(); pushUndo();
+        for (let r = 0; r < 5; r++) {
+          const row = KEYS.filter(k => k.r === r);
+          const first = state.colors[row[0].id];
+          for (let i = 0; i < row.length - 1; i++) state.colors[row[i].id] = state.colors[row[i + 1].id];
+          state.colors[row[row.length - 1].id] = first;
+        }
+        updateKeyboardVisuals();
+        await syncKeysBatch(KEYS, "Shift Left");
+      });
+      document.getElementById("btnShiftR").addEventListener("click", async () => {
+        await stopAnimation(); pushUndo();
+        for (let r = 0; r < 5; r++) {
+          const row = KEYS.filter(k => k.r === r);
+          const last = state.colors[row[row.length - 1].id];
+          for (let i = row.length - 1; i > 0; i--) state.colors[row[i].id] = state.colors[row[i - 1].id];
+          state.colors[row[0].id] = last;
+        }
+        updateKeyboardVisuals();
+        await syncKeysBatch(KEYS, "Shift Right");
+      });
+      document.getElementById("btnMirror").addEventListener("click", async () => {
+        await stopAnimation(); pushUndo();
+        for (let r = 0; r < 5; r++) {
+          const row = KEYS.filter(k => k.r === r);
+          for (let i = 0; i < Math.floor(row.length / 2); i++) {
+            state.colors[row[row.length - 1 - i].id] = state.colors[row[i].id];
+          }
+        }
+        updateKeyboardVisuals();
+        await syncKeysBatch(KEYS, "Mirror H");
+      });
+      document.querySelectorAll("[data-zone]").forEach(b => b.addEventListener("click", async () => {
+        await stopAnimation(); pushUndo();
+        const z = b.dataset.zone;
+        const touched = [];
+        KEYS.forEach(k => {
+          const isFrame = k.r === 0 || k.r === 4 || k.col === 0 || k.id === "bksp" || k.id === "bslash" || k.id === "enter" || k.id === "rshift" || k.id === "rctrl";
+          const match = (z === "wasd" && k.wasd) || (z === "frame" && isFrame) || (z === "checker" && (k.r + k.col) % 2 === 0) || k.g === z;
+          if (match) { state.colors[k.id] = state.activeColor; touched.push(k); }
+        });
+        updateKeyboardVisuals();
+        await syncKeysBatch(touched, `Zone: ${z}`);
+      }));
+
+      // Tabs Navigation
+      document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+        const t = b.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(x => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === `tab-${t}`));
+      }));
+
+      // Presets Search, Random & Slideshow
+      document.getElementById("presetSearch").addEventListener("input", renderPresets);
+      document.getElementById("btnRandomPreset").addEventListener("click", () => {
+        applyPreset(PRESETS[Math.floor(Math.random() * PRESETS.length)]);
+      });
+      document.getElementById("chkSlideshow").addEventListener("change", e => {
+        if (state.slideshowTimer) clearInterval(state.slideshowTimer);
+        state.slideshowTimer = null;
+        if (e.target.checked) {
+          const ms = (parseInt(document.getElementById("slideshowInterval").value, 10) || 8) * 1000;
+          state.slideshowTimer = setInterval(() => {
+            applyPreset(PRESETS[Math.floor(Math.random() * PRESETS.length)]);
+          }, ms);
+        }
+      });
+
+      // Animations Controls
+      document.getElementById("btnStopFx").addEventListener("click", stopAnimation);
+      document.getElementById("fxSpd").addEventListener("input", e => { document.getElementById("fxSpdVal").textContent = e.target.value; });
+      document.getElementById("fxDiff").addEventListener("input", e => { document.getElementById("fxDiffVal").textContent = e.target.value; });
+      document.getElementById("fxMaxKeys").addEventListener("input", e => { document.getElementById("fxMaxKeysVal").textContent = e.target.value; });
+
+      // Hardware Modes
+      document.getElementById("hwBri").addEventListener("input", e => { document.getElementById("hwBriVal").textContent = e.target.value; });
+      document.getElementById("hwSpd").addEventListener("input", e => { document.getElementById("hwSpdVal").textContent = e.target.value; });
+      document.getElementById("hwColor").addEventListener("input", e => { document.getElementById("hwHex").value = e.target.value.toUpperCase(); });
+      document.getElementById("hwHex").addEventListener("change", e => {
+        let v = e.target.value.trim(); if (!v.startsWith("#")) v = "#" + v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(v)) document.getElementById("hwColor").value = v;
+      });
+      document.getElementById("btnApplyHw").addEventListener("click", async () => {
+        await stopAnimation();
+        const mode = parseInt(document.getElementById("selHwMode").value, 10) & 0xFF;
+        const bri = parseInt(document.getElementById("hwBri").value, 10) & 0xFF;
+        const spd = parseInt(document.getElementById("hwSpd").value, 10) & 0xFF;
+        const dir = parseInt(document.getElementById("selHwDir").value, 10) & 0xFF;
+        const rainbow = document.getElementById("chkHwRainbow").checked ? 1 : 0;
+        const [r, g, b] = hexToRgb(document.getElementById("hwColor").value);
+        const [h, s, v] = rgbToHsv255(r, g, b);
+
+        await enqueueSingleWriter(async () => {
+          const p1 = new Uint8Array(64);
+          p1[0] = 0x06; p1[1] = 0x16; p1[5] = 0x01; p1[7] = mode;
+          await safeSend(p1, 0x16, `HW MODE ${mode} (06 16)`, 120, true);
+          await sleep(15);
+          const p2 = new Uint8Array(64);
+          p2[0] = 0x06; p2[1] = 0x0B; p2[2] = 0x0B; p2[5] = 0x01;
+          p2[7] = mode; p2[8] = bri; p2[9] = spd; p2[10] = dir;
+          p2[11] = rainbow; p2[12] = 0x07; p2[13] = h; p2[14] = s; p2[15] = v;
+          await safeSend(p2, 0x0B, `HW MODE ${mode} (06 0B 0B)`, 120, true);
+          state.inUserLightMode = false;
+        });
+        toast(`Applied Hardware Mode ${mode}`, "ok");
+      });
+      document.getElementById("btnReturnUL").addEventListener("click", async () => {
+        await enterUserLightMode(true);
+        toast("Returned to User Light (Mode 20)!", "ok");
+      });
+
+      // Saved Profiles
+      document.getElementById("btnSaveProfile").addEventListener("click", () => {
+        const inp = document.getElementById("profileName");
+        const name = inp.value.trim() || `Profile ${getProfiles().length + 1}`;
+        const arr = getProfiles();
+        arr.push({ name, colors: { ...state.colors } });
+        localStorage.setItem(STORAGE_PROFILES, JSON.stringify(arr));
+        inp.value = "";
+        renderProfiles();
+        toast(`Saved "${name}"`, "ok");
+      });
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(getProfiles(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "mk1300v2-profiles-v2.1.json"; a.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("fileImportJson").click());
+      document.getElementById("fileImportJson").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const data = JSON.parse(r.result);
+            if (Array.isArray(data)) {
+              localStorage.setItem(STORAGE_PROFILES, JSON.stringify([...getProfiles(), ...data]));
+              renderProfiles();
+              toast(`Imported ${data.length} profiles!`, "ok");
+            }
+          } catch { toast("Invalid JSON file.", "err"); }
+        };
+        r.readAsText(f);
+        e.target.value = "";
+      });
+
+      // Packet Log
+      document.getElementById("btnClearLogs").addEventListener("click", () => { document.getElementById("terminal").innerHTML = ""; });
+      document.getElementById("btnCopyLogs").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = document.getElementById("terminal").innerText;
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); toast("Logs copied!", "ok"); } catch { toast("Copy failed", "err"); }
+        ta.remove();
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
